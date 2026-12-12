@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Your account" description="Your Oppenhaus account.">
+  <div class="wrap narrow page-head" style="padding-bottom:120px">
+    <p class="eyebrow">Account</p>
+    <h1 style="margin-top:12px" data-acc-title>Your account</h1>
+
+    <div data-acc-loading><p class="lead" style="margin-top:16px">Loading…</p></div>
+
+    <div data-acc-off hidden>
+      <p class="lead" style="margin-top:16px">Guest accounts are coming soon. In the meantime you can check dates and book directly.</p>
+      <div class="row" style="margin-top:24px"><a class="btn" href="/stays">Browse stays</a></div>
+    </div>
+
+    <div data-acc-out hidden>
+      <p class="lead" style="margin-top:16px">Sign in or create a free account to check dates, book and keep track of the stays you've looked at.</p>
+      <div class="row" style="margin-top:24px"><a class="btn" href="/stays">Browse stays</a></div>
+      <p class="muted" style="margin-top:16px;font-size:15px">You'll be asked to sign in when you choose a stay.</p>
+    </div>
+
+    <div data-acc-in hidden>
+      <p class="lead" style="margin-top:16px">Signed in as <strong data-acc-email></strong></p>
+      <h2 class="h3" style="margin:48px 0 12px">Stays you've looked at</h2>
+      <ul class="list" data-acc-leads></ul>
+      <p class="muted" data-acc-empty hidden>Nothing yet. When you check dates on a stay, it will appear here.</p>
+      <div class="row" style="margin-top:40px">
+        <a class="btn" href="/stays">Browse stays</a>
+        <button class="btn" type="button" data-acc-signout>Sign out</button>
+      </div>
+      <p class="muted" style="margin-top:40px;font-size:14px">To delete your account and data, contact us through the <a href="/contact">Contact page</a> with "Privacy request". See our <a href="/privacy">Privacy Policy</a>.</p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { authEnabled, getClient, takePending, logAndGo } from "../lib/auth";
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const show = (s: string) => { $("[data-acc-loading]").hidden = true; $(s).hidden = false; };
+
+  (async () => {
+    if (!authEnabled) return show("[data-acc-off]");
+    const sb = await getClient();
+    const { data } = await sb.auth.getSession();
+    const session = data.session;
+    const params = new URLSearchParams(location.search);
+
+    if (session && params.get("continue")) {
+      const p = takePending();
+      if (p) { $("[data-acc-title]").textContent = "Taking you to book…"; return logAndGo(p); }
+    }
+    if (!session) return show("[data-acc-out]");
+
+    $("[data-acc-email]").textContent = session.user.email || "";
+    show("[data-acc-in]");
+    const { data: leads } = await sb.from("leads").select("property_slug, property_name, created_at").order("created_at", { ascending: false }).limit(20);
+    const list = $("[data-acc-leads]");
+    const seen = new Set<string>();
+    (leads || []).forEach((l: any) => {
+      if (l.property_slug === "general" || seen.has(l.property_slug)) return;
+      seen.add(l.property_slug);
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `/${l.property_slug}`;
+      a.textContent = l.property_name || l.property_slug;
+      li.append(a, document.createTextNode(` · ${new Date(l.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`));
+      list.append(li);
+    });
+    if (!seen.size) $("[data-acc-empty]").hidden = false;
+    $("[data-acc-signout]").addEventListener("click", async () => { await sb.auth.signOut(); location.href = "/"; });
+  })();
+</script>

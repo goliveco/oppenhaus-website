@@ -13,7 +13,7 @@ const phone = s.phones[0];
   </div>
   <div class="wrap narrow" style="padding-bottom:110px">
     <div class="grid g3">
-      <div class="step"><h3 class="h3">Book a stay</h3><p class="muted" style="margin:8px 0 18px">See live dates and the full price.</p><a class="btn" href={BOOKING_URL}>Check dates</a></div>
+      <div class="step"><h3 class="h3">Book a stay</h3><p class="muted" style="margin:8px 0 18px">See live dates and the full price.</p><a class="btn" href={BOOKING_URL} data-book data-owner="general">Check dates</a></div>
       <div class="step"><h3 class="h3">Message us</h3><p class="muted" style="margin:8px 0 18px">Questions, corporate quotes and requests.</p><a class="btn" href={wa}>WhatsApp</a></div>
       <div class="step"><h3 class="h3">Call bookings</h3><p class="muted" style="margin:8px 0 18px">Speak to the team directly.</p>{phone && <a class="btn" href={`tel:${phone.dial}`}>Call</a>}</div>
     </div>

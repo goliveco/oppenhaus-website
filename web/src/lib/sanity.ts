@@ -52,7 +52,7 @@ const PROPERTY_FIELDS = `
   rates, "rules": coalesce(rules, []), "faqs": coalesce(faqs, []),
   "heroImageUrl": coalesce(heroImage.asset->url, ""),
   "gallery": coalesce(gallery[]{ "url": asset->url, "alt": coalesce(alt, "") }, []),
-  bookingUrl, seoDescription
+  bookingUrl, seoDescription, "ownership": coalesce(ownership, "partner"), partnerName
 `;
 
 export const getProperties = () =>

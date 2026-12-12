@@ -22,6 +22,8 @@ export type Property = {
   heroImageUrl: string;
   gallery: { url: string; alt: string }[];
   bookingUrl?: string;
+  ownership: "owned" | "partner";
+  partnerName?: string;
   seoDescription?: string;
 };
 

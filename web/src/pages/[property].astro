@@ -7,7 +7,7 @@ import type { Property } from "../lib/types";
 export async function getStaticPaths() {
   const { getProperties } = await import("../lib/sanity");
   // Top-level paths used by other pages; a property can never take one of these.
-  const reserved = ["stays", "magazine", "corporate", "rates", "our-story", "partners", "contact", "offers", "terms", "cancellation", "privacy", "cookies", "404"];
+  const reserved = ["stays", "magazine", "corporate", "rates", "our-story", "partners", "contact", "offers", "terms", "cancellation", "privacy", "cookies", "account", "404"];
   const all = await getProperties();
   return all
     .filter((p) => p.status === "published" && !reserved.includes(p.slug))
@@ -15,7 +15,9 @@ export async function getStaticPaths() {
 }
 
 const { p } = Astro.props as { p: Property };
+const partner = p.ownership === "partner";
 const book = p.bookingUrl || BOOKING_URL;
+const bookLabel = partner ? `View & book${p.partnerName ? ` with ${p.partnerName}` : ""}` : "Check dates";
 const gallery = p.gallery.length ? p.gallery : [];
 const photos = [...(p.heroImageUrl ? [{ url: p.heroImageUrl, alt: `${p.name}, living and dining` }] : []), ...gallery];
 const slots = [0, 1, 2].map((i) => photos[i]);
@@ -114,9 +116,11 @@ const jsonLd = {
         {p.rates.peakNight && <div class="rate"><span>Peak season</span><span>{ksh(p.rates.peakNight)}</span></div>}
         {p.rates.cleaning && <div class="rate"><span>Cleaning, once per stay</span><span>{ksh(p.rates.cleaning)}</span></div>}
         {p.rates.corporateFrom && <div class="rate"><span>Corporate, monthly</span><span>from {ksh(p.rates.corporateFrom)}</span></div>}
-        <a class="btn" style="width:100%;margin-top:22px" href={book}>Check dates</a>
+        <a class="btn" style="width:100%;margin-top:22px" href={book} data-book data-owner={p.ownership} data-property={p.slug} data-property-name={partner ? (p.partnerName || p.name) : p.name}>{bookLabel}</a>
         <a class="btn" style="width:100%;margin-top:10px" href="/rates">See all rates</a>
-        <p class="muted" style="font-size:13px;margin-top:14px">Paid in full when you confirm. Invoice, receipt and lease with every stay.</p>
+        {partner
+          ? <p class="muted" style="font-size:13px;margin-top:14px">You book directly with {p.partnerName || "the property"}, who confirms your stay and takes payment. Their own terms apply.</p>
+          : <p class="muted" style="font-size:13px;margin-top:14px">Paid in full when you confirm. Invoice, receipt and lease with every stay.</p>}
       </aside>
     </div>
   </section>

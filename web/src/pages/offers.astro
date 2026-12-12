@@ -17,7 +17,7 @@ const imgs = altura ? [altura.gallery[0]?.url, altura.heroImageUrl, altura.galle
         { t: "A month or more", d: "35% off stays of 28 to 89 nights.", img: imgs[1] },
         { t: "Settle in", d: "40% off stays of 90 nights or more.", img: imgs[2] },
       ].map((o) => (
-        <a class="card" href={BOOKING_URL}>
+        <a class="card" href={BOOKING_URL} data-book data-owner="owned" data-property="altura" data-property-name="Altura">
           <div class="card-img">{o.img ? <img src={`${o.img}?w=900&auto=format`} alt="Altura, Tilisi" loading="lazy" /> : <div class="ph">{o.t}</div>}</div>
           <h3>{o.t}</h3>
           <p>{o.d}</p>

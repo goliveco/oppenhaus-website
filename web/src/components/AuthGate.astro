@@ -1,0 +1,113 @@
+---
+// Sign-in prompt shown before any booking click (links marked data-book).
+---
+<div class="ag" data-ag hidden role="dialog" aria-modal="true" aria-labelledby="ag-title">
+  <div class="ag-panel">
+    <button class="ag-x" type="button" data-ag-close aria-label="Close">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <h2 id="ag-title">Sign in to continue</h2>
+    <p class="ag-sub" data-ag-sub>Create a free Oppenhaus account or sign in to check dates and book.</p>
+
+    <button class="ag-google" type="button" data-ag-google>
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="ag-or"><span>or</span></div>
+
+    <form class="ag-email" data-ag-form>
+      <label for="ag-email-input">Email address</label>
+      <input id="ag-email-input" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+      <button class="btn" type="submit">Email me a sign-in link</button>
+    </form>
+    <p class="ag-msg" data-ag-msg role="status" aria-live="polite"></p>
+
+    <p class="ag-legal">By continuing you agree to our <a href="/terms">Terms</a> and <a href="/cancellation">Cancellation Policy</a>, and you have read our <a href="/privacy">Privacy Policy</a>.</p>
+  </div>
+</div>
+
+<script>
+  import { authEnabled, getSession, savePending, logAndGo, signInWithGoogle, signInWithEmail, type Pending } from "../lib/auth";
+
+  const modal = document.querySelector<HTMLElement>("[data-ag]");
+  const sub = document.querySelector<HTMLElement>("[data-ag-sub]");
+  const msg = document.querySelector<HTMLElement>("[data-ag-msg]");
+
+  function pendingFrom(el: HTMLElement, url: string): Pending {
+    return {
+      url,
+      property: el.dataset.property || "general",
+      name: el.dataset.propertyName || "",
+      owner: (el.dataset.owner as Pending["owner"]) || "general",
+      from: location.pathname,
+    };
+  }
+
+  async function handle(p: Pending, e: Event) {
+    if (!authEnabled) return; // accounts off: let the link work as normal
+    e.preventDefault();
+    const session = await getSession().catch(() => null);
+    if (session) return logAndGo(p);
+    savePending(p);
+    if (sub) sub.textContent = p.owner === "partner" && p.name
+      ? `Create a free Oppenhaus account or sign in, then we'll take you to ${p.name} to book.`
+      : "Create a free Oppenhaus account or sign in to check dates and book.";
+    if (msg) msg.textContent = "";
+    if (modal) { modal.hidden = false; document.body.style.overflow = "hidden"; modal.querySelector<HTMLElement>("[data-ag-google]")?.focus(); }
+  }
+  function close() { if (modal) modal.hidden = true; document.body.style.overflow = ""; }
+
+  document.addEventListener("click", (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-book]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    handle(pendingFrom(a, a.href), e);
+  });
+  document.addEventListener("submit", (e) => {
+    const f = e.target as HTMLFormElement;
+    if (!f.matches("form[data-book]")) return;
+    const url = new URL(f.action);
+    new FormData(f).forEach((v, k) => { if (String(v)) url.searchParams.set(k, String(v)); });
+    handle(pendingFrom(f, url.toString()), e);
+  });
+
+  document.querySelector("[data-ag-close]")?.addEventListener("click", close);
+  modal?.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal && !modal.hidden) close(); });
+
+  document.querySelector("[data-ag-google]")?.addEventListener("click", async () => {
+    if (msg) msg.textContent = "Opening Google…";
+    try { await signInWithGoogle(); } catch { if (msg) msg.textContent = "Google sign-in isn't available right now. Please use your email instead."; }
+  });
+  document.querySelector<HTMLFormElement>("[data-ag-form]")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = new FormData(e.target as HTMLFormElement).get("email")?.toString().trim() || "";
+    if (!email) return;
+    if (msg) msg.textContent = "Sending…";
+    const { error } = await signInWithEmail(email).catch((err) => ({ error: err }));
+    if (msg) msg.textContent = error
+      ? "We couldn't send the link. Please check the address and try again."
+      : `Check ${email} for your sign-in link. Open it on this device to continue.`;
+  });
+</script>
+
+<style>
+  .ag { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.5); display: grid; place-items: center; padding: 20px; }
+  .ag[hidden] { display: none; }
+  .ag-panel { position: relative; width: 100%; max-width: 460px; background: #fff; color: #000; border-radius: 6px; padding: 40px 36px 28px; }
+  .ag-x { position: absolute; top: 14px; right: 14px; background: none; border: 0; cursor: pointer; padding: 6px; color: #000; }
+  .ag-panel h2 { font-size: 28px; font-weight: 500; }
+  .ag-sub { color: #444; margin: 10px 0 24px; font-size: 16px; }
+  .ag-google { width: 100%; min-height: 52px; border-radius: 999px; border: 1.5px solid #000; background: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font: 600 16px var(--font); cursor: pointer; }
+  .ag-google:hover { background: #f4f4f4; }
+  .ag-or { display: flex; align-items: center; gap: 12px; color: #888; font-size: 14px; margin: 20px 0; }
+  .ag-or::before, .ag-or::after { content: ""; flex: 1; height: 1px; background: #e4e4e4; }
+  .ag-email label { display: block; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #666; margin-bottom: 8px; }
+  .ag-email input { width: 100%; min-height: 52px; border: 1px solid #cfcfcf; border-radius: 4px; padding: 0 16px; font: 16px var(--font); margin-bottom: 12px; }
+  .ag-email input:focus { outline: 2px solid #000; border-color: #000; }
+  .ag-email .btn { width: 100%; }
+  .ag-msg { min-height: 22px; font-size: 15px; margin-top: 12px; color: #000; }
+  .ag-legal { font-size: 13px; color: #666; margin-top: 16px; }
+  .ag-legal a { color: #000; }
+  @media (max-width: 520px) { .ag-panel { padding: 36px 22px 22px; } }
+</style>

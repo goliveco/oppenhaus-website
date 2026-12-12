@@ -11,7 +11,7 @@ const logo = overlay ? "/oppenhaus-logo-white.png" : "/oppenhaus-logo-black.png"
   <div class="wrap hdr">
     <a href="/" class="logo" aria-label="Oppenhaus home"><img src={logo} alt="Oppenhaus" width="210" height="19" /></a>
 
-    <form class="search" action={BOOKING_URL} method="get" role="search" aria-label="Search stays">
+    <form class="search" action={BOOKING_URL} method="get" role="search" data-book data-owner="general" aria-label="Search stays">
       <label>
         <span>Where</span>
         <select name="destination" aria-label="Destination">
@@ -43,7 +43,7 @@ const logo = overlay ? "/oppenhaus-logo-white.png" : "/oppenhaus-logo-black.png"
       <a class="nav-link" href="/corporate">Corporate</a>
       <a class="nav-link" href="/magazine">Magazine</a>
       <LanguagePicker />
-      <a class="nav-link" href={BOOKING_URL} aria-label="Your bookings">
+      <a class="nav-link" href="/account" aria-label="Your account">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
       </a>
       <button class="menu-btn" type="button" aria-label="Open menu" data-open-menu>
@@ -68,7 +68,7 @@ const logo = overlay ? "/oppenhaus-logo-white.png" : "/oppenhaus-logo-black.png"
         <div><h2>About</h2><ul><li><a href="/our-story">Our story</a></li><li><a href="/partners">List your property</a></li><li><a href="/contact">Contact</a></li></ul></div>
       </div>
       <div class="menu-foot">
-        <a class="btn" href={BOOKING_URL}>Check dates</a>
+        <a class="btn" href={BOOKING_URL} data-book data-owner="general">Check dates</a>
         <nav aria-label="Legal"><a href="/terms">Terms</a><a href="/cancellation">Cancellation</a><a href="/privacy">Privacy</a><a href="/cookies">Cookies</a></nav>
       </div>
     </div>

@@ -19,6 +19,7 @@ export const properties: Property[] = [
     name: "Altura",
     slug: "altura",
     status: "published",
+    ownership: "owned",
     collection: "residences",
     setting: "lakes-countryside",
     experiences: ["family-friendly", "work-long-stays"],
