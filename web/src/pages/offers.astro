@@ -1,37 +1,88 @@
 ---
 import Base from "../layouts/Base.astro";
-import { getProperty, BOOKING_URL } from "../lib/sanity";
+import { getProperty } from "../lib/sanity";
 const altura = await getProperty("altura");
-const imgs = altura ? [altura.gallery[0]?.url, altura.heroImageUrl, altura.gallery[1]?.url] : [];
+const pics = altura ? [altura.heroImageUrl, ...altura.gallery.map((g) => g.url)].filter(Boolean) : [];
+const pic = (i: number) => pics.length ? pics[i % pics.length] : "";
+const icons = {
+  pct: '<path d="M7 17L17 7"/><circle cx="8" cy="8" r="1.8"/><circle cx="16" cy="16" r="1.8"/>',
+  cal: '<rect x="4" y="6" width="16" height="14" rx="1.5"/><path d="M4 10h16M9 3v5M15 3v5"/>',
+  doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  key: '<circle cx="8.5" cy="15.5" r="3.5"/><path d="M11 13l8-8M16 8l2 2M14 10l2 2"/>',
+};
+const big = [
+  { title: "Stay longer, save more", text: "The longer you stay at Altura, the lower your nightly rate. Discounts apply automatically when you choose your dates.", href: "/altura/rooms-rates", img: pic(0), points: [["pct", "Save up to 40%"], ["cal", "Applied automatically from 7 nights"]] },
+  { title: "Corporate and relocation stays", text: "A furnished home for project teams, relocations and visiting staff, with monthly rates invoiced to your company.", href: "/corporate", img: pic(2), points: [["doc", "One invoice and a lease for every stay"], ["key", "Furnished and ready to move in"]] },
+];
+const small = [
+  { title: "A week away", text: "10% off stays of 7 to 27 nights.", img: pic(1) },
+  { title: "A month or more", text: "35% off stays of 28 to 89 nights.", img: pic(3) },
+  { title: "Settle in", text: "40% off stays of 90 nights or more.", img: pic(0) },
+];
 ---
-<Base title="Offers" description="Oppenhaus offers: save up to 40% on longer stays, and monthly corporate rates from KSh 120,000.">
-  <div class="wrap page-head">
+<Base title="Offers" description="Oppenhaus offers: save up to 40% on longer stays, and monthly corporate stays invoiced to your company.">
+  <div class="offers-band" aria-hidden="true"></div>
+  <div class="wrap page-head" style="padding-top:56px">
     <p class="eyebrow">Offers</p>
-    <h1 style="margin-top:12px">Stay longer, pay less.</h1>
-    <p class="lead" style="margin-top:16px">Our rates drop the longer you stay. Discounts apply automatically when you book.</p>
+    <h1 style="margin-top:12px">Offers</h1>
+    <p class="lead" style="margin-top:16px">Ways to stay for less, and to stay for longer.</p>
   </div>
-  <section class="section-sm" style="padding-top:0">
-    <div class="wrap grid g3">
-      {[
-        { t: "Week away", d: "10% off stays of 7 to 27 nights.", img: imgs[0] },
-        { t: "A month or more", d: "35% off stays of 28 to 89 nights.", img: imgs[1] },
-        { t: "Settle in", d: "40% off stays of 90 nights or more.", img: imgs[2] },
-      ].map((o) => (
-        <a class="card" href={BOOKING_URL} data-book data-owner="owned" data-property="altura" data-property-name="Altura">
-          <div class="card-img">{o.img ? <img src={`${o.img}?w=900&auto=format`} alt="Altura, Tilisi" loading="lazy" /> : <div class="ph">{o.t}</div>}</div>
-          <h3>{o.t}</h3>
-          <p>{o.d}</p>
+
+  <section class="wrap" style="padding-bottom:72px">
+    <div class="of-big">
+      {big.map((o) => (
+        <a class="of-card" href={o.href}>
+          <div class="of-img">{o.img ? <img src={`${o.img}?w=1300&auto=format`} alt="Altura, Tilisi" loading="lazy" /> : <div class="ph">{o.title}</div>}</div>
+          <div class="of-panel">
+            <h2>{o.title}</h2>
+            <p>{o.text}</p>
+            <ul class="of-points">
+              {o.points.map(([ic, label]) => (
+                <li><span class="of-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" set:html={icons[ic as keyof typeof icons]} /></span><strong>{label}</strong></li>
+              ))}
+            </ul>
+          </div>
         </a>
       ))}
     </div>
-    <p class="wrap muted" style="margin-top:28px;font-size:15px">Discounts apply to the nightly rate for the whole stay. The cleaning fee and other charges on the <a href="/rates">Rates page</a> still apply. See our <a href="/terms">Terms and Conditions</a>.</p>
-  </section>
-  <section class="section-sm">
-    <div class="wrap">
-      <div class="band">
-        <div class="stack"><p class="eyebrow">Corporate</p><h2 class="h2">Monthly rates for teams, from KSh 120,000.</h2><p>Invoiced to your company, with a lease and receipts for every stay.</p></div>
-        <div class="row" style="justify-content:flex-end"><a class="btn" href="/corporate">Corporate stays</a></div>
-      </div>
+
+    <div class="of-small">
+      {small.map((o) => (
+        <a class="of-mini" href="/altura/rooms-rates">
+          <div class="of-img sm">{o.img ? <img src={`${o.img}?w=900&auto=format`} alt="Altura, Tilisi" loading="lazy" /> : <div class="ph">{o.title}</div>}</div>
+          <h3>{o.title}</h3>
+          <p>{o.text}</p>
+        </a>
+      ))}
     </div>
+
+    <p class="muted" style="margin-top:48px;font-size:15px">Discounts apply to the nightly rate for the whole stay; the cleaning fee and other charges still apply. See the <a href="/cancellation">Cancellation Policy</a> and <a href="/terms">Terms</a>.</p>
   </section>
 </Base>
+
+<style>
+  .offers-band { height: 56px; background: var(--sand); }
+  .of-big { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+  .of-card { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); }
+  .of-card:hover { color: var(--ink); }
+  .of-img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--sand); }
+  .of-img.sm { aspect-ratio: 4 / 5; }
+  .of-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .of-card:hover img, .of-mini:hover img { transform: scale(1.03); }
+  .of-panel { background: var(--sand); padding: 30px 34px 34px; flex: 1; }
+  .of-panel h2 { font-size: 28px; font-weight: 500; }
+  .of-panel p { margin-top: 10px; color: #2b2b2b; }
+  .of-points { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .of-points li { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+  .of-ic { flex: none; width: 52px; height: 52px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; }
+  .of-small { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 72px; }
+  .of-mini { text-decoration: none; color: var(--ink); }
+  .of-mini:hover { color: var(--ink); }
+  .of-mini h3 { font-size: 24px; font-weight: 500; margin-top: 20px; }
+  .of-mini p { margin-top: 8px; color: #2b2b2b; }
+  @media (max-width: 900px) {
+    .of-big, .of-small { grid-template-columns: 1fr; }
+    .of-points { grid-template-columns: 1fr; }
+    .of-panel { padding: 24px; }
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
-import { ksh, BOOKING_URL } from "../lib/sanity";
+import { BOOKING_URL } from "../lib/sanity";
+import DateForm from "../components/DateForm.astro";
+import { firstFree, parseDate, iso, fmtDate } from "../lib/pricing";
 import { categoryBySlug } from "../data/categories";
 import type { Property } from "../lib/types";
 
@@ -16,6 +18,9 @@ export async function getStaticPaths() {
 
 const { p } = Astro.props as { p: Property };
 const partner = p.ownership === "partner";
+const today = new Date().toISOString().slice(0, 10);
+const first = iso(firstFree(parseDate(today)!, p.unavailable || []));
+const blockedUntil = (p.unavailable || []).map((r) => r.to).filter((d) => d > today).sort().pop();
 const book = p.bookingUrl || BOOKING_URL;
 const bookLabel = partner ? `View & book${p.partnerName ? ` with ${p.partnerName}` : ""}` : "Check dates";
 const gallery = p.gallery.length ? p.gallery : [];
@@ -48,6 +53,7 @@ const jsonLd = {
       <div class="stack">
         <p class="eyebrow">{p.collection === "residences" ? "Oppenhaus Residences" : "Oppenhaus Signature"} · {p.location}</p>
         <h1 style="font-size:clamp(40px,5vw,60px);font-weight:500">{p.name}</h1>
+        <nav class="rr-tabs-inline" aria-label={`${p.name} sections`}><a href={`/${p.slug}`} aria-current="page">Overview</a><a href={`/${p.slug}/rooms-rates`}>Rooms &amp; rates</a></nav>
         <p class="lead" style="font-size:22px">{p.tagline}</p>
         <p class="facts">
           {p.facts.bedrooms && <span>{p.facts.bedrooms} bedrooms</span>}
@@ -108,19 +114,18 @@ const jsonLd = {
         )}
       </div>
 
-      <aside class="book-card" aria-label="Rates and booking">
-        <p class="price"><strong>{ksh(p.rates.fromNight)}</strong> a night</p>
-        <p class="muted" style="font-size:14px;margin:4px 0 18px">Whole home, up to {p.facts.sleeps ?? 4} guests</p>
-        {p.rates.fromNight && <div class="rate"><span>Sunday to Thursday</span><span>{ksh(p.rates.fromNight)}</span></div>}
-        {p.rates.weekendNight && <div class="rate"><span>Weekends and holidays</span><span>{ksh(p.rates.weekendNight)}</span></div>}
-        {p.rates.peakNight && <div class="rate"><span>Peak season</span><span>{ksh(p.rates.peakNight)}</span></div>}
-        {p.rates.cleaning && <div class="rate"><span>Cleaning, once per stay</span><span>{ksh(p.rates.cleaning)}</span></div>}
-        {p.rates.corporateFrom && <div class="rate"><span>Corporate, monthly</span><span>from {ksh(p.rates.corporateFrom)}</span></div>}
-        <a class="btn" style="width:100%;margin-top:22px" href={book} data-book data-owner={p.ownership} data-property={p.slug} data-property-name={partner ? (p.partnerName || p.name) : p.name}>{bookLabel}</a>
-        <a class="btn" style="width:100%;margin-top:10px" href="/rates">See all rates</a>
-        {partner
-          ? <p class="muted" style="font-size:13px;margin-top:14px">You book directly with {p.partnerName || "the property"}, who confirms your stay and takes payment. Their own terms apply.</p>
-          : <p class="muted" style="font-size:13px;margin-top:14px">Paid in full when you confirm. Invoice, receipt and lease with every stay.</p>}
+      <aside class="book-card" aria-label="Check availability">
+        {partner ? (<>
+          <h2 class="h3">Book with {p.partnerName || p.name}</h2>
+          <p class="muted" style="font-size:15px;margin:8px 0 18px">Rates and availability are shown on {p.partnerName || "the property"}'s booking page.</p>
+          <a class="btn" style="width:100%" href={book} data-book data-owner="partner" data-property={p.slug} data-property-name={p.partnerName || p.name}>{bookLabel}</a>
+        </>) : (<>
+          <h2 class="h3">Check availability</h2>
+          <p class="muted" style="font-size:15px;margin:6px 0 18px">Choose your dates to see prices for the whole home.</p>
+          {blockedUntil && <p style="font-size:15px;font-weight:600;margin-bottom:14px">Booked until {fmtDate(blockedUntil)}. First available check-in {fmtDate(first)}.</p>}
+          <DateForm action={`/${p.slug}/rooms-rates`} maxGuests={p.facts.maxGuests ?? 6} firstDate={first} variant="stack" />
+          <p class="muted" style="font-size:13px;margin-top:14px">Paid in full when you confirm. Invoice, receipt and lease with every stay.</p>
+        </>)}
       </aside>
     </div>
   </section>

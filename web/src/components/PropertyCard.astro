@@ -28,7 +28,9 @@ const book = p.bookingUrl || BOOKING_URL;
       : (
         <div class="pc-actions">
           <a class="pc-btn ghost" href={`/${p.slug}`}>View {p.name}</a>
-          <a class="pc-btn solid" href={book} data-book data-owner={p.ownership} data-property={p.slug} data-property-name={partner ? (p.partnerName || p.name) : p.name}>Check availability</a>
+          {partner
+            ? <a class="pc-btn solid" href={book} data-book data-owner="partner" data-property={p.slug} data-property-name={p.partnerName || p.name}>Check availability</a>
+            : <a class="pc-btn solid" href={`/${p.slug}/rooms-rates`}>Check availability</a>}
         </div>
       )}
   </div>

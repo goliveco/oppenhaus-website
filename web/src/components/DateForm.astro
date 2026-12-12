@@ -1,0 +1,64 @@
+---
+// Arrive / Depart / guests form. Submits to a space's rooms & rates page.
+interface Props { action: string; maxGuests?: number; variant?: "bar" | "stack"; firstDate?: string }
+const { action, maxGuests = 6, variant = "bar", firstDate = "" } = Astro.props;
+---
+<form class:list={["df", `df-${variant}`]} action={action} method="get" data-df>
+  <label><span>Arrive</span><input type="date" name="Arrive" required min={firstDate} data-df-arrive /></label>
+  <label><span>Depart</span><input type="date" name="Depart" required min={firstDate} data-df-depart /></label>
+  <label><span>Adults</span>
+    <select name="Adult">{Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => <option value={n} selected={n === 2}>{n}</option>)}</select>
+  </label>
+  <label><span>Children</span>
+    <select name="Child">{Array.from({ length: maxGuests }, (_, i) => i).map((n) => <option value={n}>{n}</option>)}</select>
+  </label>
+  <button class="btn" type="submit">Check availability</button>
+</form>
+
+<script>
+  // Prefill from the address (Arrive / Depart / Adult / Child, dd/mm/yyyy or yyyy-mm-dd) and keep Depart after Arrive.
+  const toIso = (v: string | null) => {
+    if (!v) return "";
+    const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : v;
+  };
+  const params = new URLSearchParams(location.search);
+  document.querySelectorAll<HTMLFormElement>("[data-df]").forEach((f) => {
+    const a = f.querySelector<HTMLInputElement>("[data-df-arrive]")!;
+    const d = f.querySelector<HTMLInputElement>("[data-df-depart]")!;
+    const today = new Date().toISOString().slice(0, 10);
+    if (!a.min || a.min < today) { a.min = today; d.min = today; }
+    a.value = toIso(params.get("Arrive"));
+    d.value = toIso(params.get("Depart"));
+    const ad = f.querySelector<HTMLSelectElement>('[name="Adult"]')!, ch = f.querySelector<HTMLSelectElement>('[name="Child"]')!;
+    if (params.get("Adult")) ad.value = params.get("Adult")!;
+    if (params.get("Child")) ch.value = params.get("Child")!;
+    a.addEventListener("change", () => {
+      if (!a.value) return;
+      const next = new Date(a.value + "T00:00:00Z"); next.setUTCDate(next.getUTCDate() + 1);
+      d.min = next.toISOString().slice(0, 10);
+      if (!d.value || d.value <= a.value) d.value = d.min;
+    });
+  });
+</script>
+
+<style>
+  .df { display: grid; gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .df label { display: block; padding: 12px 14px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .df span { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .df input, .df select { min-width: 0; max-width: 100%; width: 100%; border: 0; padding: 0; background: transparent; font: 500 16px var(--font); color: var(--ink); min-height: 26px; }
+  .df .btn { margin: 14px; }
+  .df-stack { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .df-stack label:nth-child(odd) { border-right: 1px solid var(--line); }
+  .df-stack .btn { grid-column: 1 / -1; }
+  .df-bar { grid-template-columns: 1.3fr 1.3fr .8fr .8fr auto; border-radius: 999px; align-items: center; }
+  .df-bar label { border-bottom: 0; border-right: 1px solid var(--line); padding: 10px 22px; }
+  .df-bar label:nth-of-type(4) { border-right: 0; }
+  .df-bar .btn { margin: 8px; }
+  @media (max-width: 900px) {
+    .df-bar { grid-template-columns: 1fr 1fr; border-radius: 18px; }
+    .df-bar label { border-bottom: 1px solid var(--line); }
+    .df-bar label:nth-of-type(2), .df-bar label:nth-of-type(4) { border-right: 0; }
+    .df-bar .btn { grid-column: 1 / -1; margin: 12px; }
+  }
+</style>

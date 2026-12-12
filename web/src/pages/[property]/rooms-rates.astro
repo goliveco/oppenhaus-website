@@ -1,0 +1,149 @@
+---
+import Base from "../../layouts/Base.astro";
+import DateForm from "../../components/DateForm.astro";
+import { BOOKING_URL } from "../../lib/sanity";
+import { firstFree, parseDate, iso, fmtDate } from "../../lib/pricing";
+import type { Property } from "../../lib/types";
+
+export async function getStaticPaths() {
+  const { getProperties } = await import("../../lib/sanity");
+  const reserved = ["stays", "magazine", "corporate", "rates", "our-story", "partners", "contact", "offers", "terms", "cancellation", "privacy", "cookies", "account", "404"];
+  const all = await getProperties();
+  return all.filter((p) => p.status === "published" && !reserved.includes(p.slug)).map((p) => ({ params: { property: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Property };
+const partner = p.ownership === "partner";
+const first = iso(firstFree(parseDate(new Date().toISOString().slice(0, 10))!, p.unavailable || []));
+const nextFromBlock = (p.unavailable || []).map((r) => r.to).sort().pop();
+const photo = p.heroImageUrl || p.gallery[0]?.url || "";
+const config = { rates: p.rates, unavailable: p.unavailable || [], sleeps: p.facts.sleeps ?? 4, maxGuests: p.facts.maxGuests ?? p.facts.sleeps ?? 4, slug: p.slug, name: p.name, booking: p.bookingUrl || BOOKING_URL };
+---
+<Base title={`${p.name}: rooms and rates`} description={`Check dates and prices for ${p.name}, ${p.location}.`}>
+  <div class="wrap" style="padding-top:28px">
+    <p class="crumbs"><a href="/stays">Stays</a> / <a href={`/${p.slug}`}>{p.name}</a> / Rooms &amp; rates</p>
+    <h1 class="rr-title">{p.name}</h1>
+    <p class="rr-loc">{p.location}</p>
+    <nav class="rr-tabs" aria-label={`${p.name} sections`}>
+      <a href={`/${p.slug}`}>Overview</a>
+      <a href={`/${p.slug}/rooms-rates`} aria-current="page">Rooms &amp; rates</a>
+    </nav>
+  </div>
+
+  {partner ? (
+    <section class="wrap section-sm">
+      <p class="lead">{p.name} is booked directly with {p.partnerName || "the property"}, who shows live rates and availability.</p>
+      <a class="btn" style="margin-top:24px" href={config.booking} data-book data-owner="partner" data-property={p.slug} data-property-name={p.partnerName || p.name}>Check availability</a>
+    </section>
+  ) : (
+    <>
+      <section class="rr-bar">
+        <div class="wrap">
+          <DateForm action={`/${p.slug}/rooms-rates`} maxGuests={config.maxGuests} firstDate={first} variant="bar" />
+          {nextFromBlock && nextFromBlock > new Date().toISOString().slice(0, 10) && (
+            <p class="rr-avail">{p.name} is booked until {fmtDate(nextFromBlock)}. The first available check-in is {fmtDate(first)}.</p>
+          )}
+        </div>
+      </section>
+
+      <section class="wrap section-sm">
+        <article class="rr-room">
+          <div class="rr-photo">{photo ? <img src={`${photo}?w=900&auto=format`} alt={`${p.name}, living and dining`} /> : <div class="ph">{p.name}</div>}</div>
+          <div class="rr-info">
+            <h2>Whole home</h2>
+            <ul class="rr-facts">
+              {p.facts.bedrooms && <li>{p.facts.bedrooms} bedrooms</li>}
+              {p.facts.bathrooms && <li>{p.facts.bathrooms} bathrooms</li>}
+              {p.facts.beds && <li>{p.facts.beds}</li>}
+              {p.facts.sleeps && <li>Sleeps {p.facts.sleeps}{p.facts.maxGuests ? `, up to ${p.facts.maxGuests}` : ""}</li>}
+            </ul>
+            <p class="muted" style="margin-top:14px">{p.amenities.slice(0, 5).join(" · ")}</p>
+          </div>
+          <div class="rr-price" data-rr-out>
+            <p class="rr-prompt">Enter your dates to see availability and prices.</p>
+          </div>
+        </article>
+        <p class="muted" style="font-size:14px;margin-top:24px">Prices are in Kenya shillings for the whole home and include all nightly rates, discounts and the cleaning fee. The total is confirmed on your booking confirmation. See our <a href="/cancellation">Cancellation Policy</a> and <a href="/terms">Terms</a>.</p>
+      </section>
+    </>
+  )}
+
+  <script type="application/json" id="rr-config" set:html={JSON.stringify(config)} />
+</Base>
+
+<script>
+  import { quote, ksh, fmtDate } from "../../lib/pricing";
+  const el = document.getElementById("rr-config");
+  const out = document.querySelector<HTMLElement>("[data-rr-out]");
+  if (el && out) {
+    const cfg = JSON.parse(el.textContent || "{}");
+    const params = new URLSearchParams(location.search);
+    const arrive = params.get("Arrive") || "", depart = params.get("Depart") || "";
+    const adults = Number(params.get("Adult") || 2), children = Number(params.get("Child") || 0);
+    if (arrive && depart) {
+      const q = quote({ arrive, depart, adults, children, rates: cfg.rates, unavailable: cfg.unavailable, sleeps: cfg.sleeps, maxGuests: cfg.maxGuests });
+      if (!q.ok) {
+        out.innerHTML = `<p class="rr-error">${q.error}</p>`;
+      } else {
+        const toIso = (v: string) => { const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : v; };
+        const a = toIso(arrive), d = toIso(depart);
+        const rate = cfg.rates;
+        const rows: [string, string][] = [];
+        if (q.counts.week) rows.push([`${q.counts.week} weeknight${q.counts.week > 1 ? "s" : ""} × ${ksh(rate.fromNight)}`, ksh(q.counts.week * rate.fromNight)]);
+        if (q.counts.weekend) rows.push([`${q.counts.weekend} weekend or holiday night${q.counts.weekend > 1 ? "s" : ""} × ${ksh(rate.weekendNight)}`, ksh(q.counts.weekend * rate.weekendNight)]);
+        if (q.counts.peak) rows.push([`${q.counts.peak} peak-season night${q.counts.peak > 1 ? "s" : ""} × ${ksh(rate.peakNight)}`, ksh(q.counts.peak * rate.peakNight)]);
+        if (q.discount) rows.push([`Longer-stay discount (${q.discountPct}%)`, `− ${ksh(q.discount)}`]);
+        if (q.extraCost) rows.push([`${q.extraGuests} extra guest${q.extraGuests > 1 ? "s" : ""} × ${q.nights} nights`, ksh(q.extraCost)]);
+        if (q.cleaning) rows.push(["Cleaning, once per stay", ksh(q.cleaning)]);
+        const cancel = q.nights >= 28
+          ? "Full refund if you cancel 30 days or more before check-in."
+          : q.peakStay ? "Full refund if you cancel 30 days or more before check-in (peak season)." : "Full refund if you cancel 14 days or more before check-in.";
+        const book = new URL(cfg.booking);
+        book.searchParams.set("checkin", a); book.searchParams.set("checkout", d); book.searchParams.set("guests", String(adults + children));
+        out.innerHTML = `
+          <p class="rr-dates">${fmtDate(a)} – ${fmtDate(d)} · ${q.nights} night${q.nights > 1 ? "s" : ""} · ${adults + children} guest${adults + children > 1 ? "s" : ""}</p>
+          <p class="rr-total">${ksh(q.total)}</p>
+          <p class="rr-avg">Total for your stay · about ${ksh(q.avgNight)} a night</p>
+          <details class="rr-break"><summary>Price breakdown</summary>
+            <table>${rows.map(([l, v]) => `<tr><td>${l}</td><td>${v}</td></tr>`).join("")}<tr class="rr-sum"><td>Total</td><td>${ksh(q.total)}</td></tr></table>
+            ${q.deposit ? `<p class="muted">Plus a refundable utilities deposit of ${ksh(q.deposit)}. Electricity and water above KSh 8,000 a month are charged at cost.</p>` : ""}
+          </details>
+          <a class="btn rr-book" href="${book.toString()}" data-book data-owner="owned" data-property="${cfg.slug}" data-property-name="${cfg.name}">Request to book</a>
+          <p class="rr-note">${cancel} Paid in full when you confirm.</p>
+          ${q.nights >= 28 ? `<p class="rr-note">Booking for your company? <a href="/offers">See corporate offers</a>.</p>` : ""}`;
+      }
+      out.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+</script>
+
+<style>
+  .rr-title { font-size: clamp(38px, 5vw, 58px); font-weight: 500; }
+  .rr-loc { font-weight: 600; margin-top: 8px; }
+  .rr-tabs { display: flex; gap: 32px; border-bottom: 1px solid var(--line); margin-top: 32px; }
+  .rr-tabs a { padding: 14px 0; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 17px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .rr-tabs a[aria-current="page"], .rr-tabs a:hover { color: var(--ink); border-color: var(--ink); }
+  .rr-bar { background: var(--sand); padding: 32px 0; margin-top: 0; }
+  .rr-avail { margin-top: 14px; font-weight: 600; }
+  .rr-room { display: grid; grid-template-columns: 360px minmax(0, 1fr) 360px; gap: 40px; align-items: start; border-bottom: 1px solid var(--line); padding-bottom: 40px; }
+  .rr-photo { aspect-ratio: 4 / 3; overflow: hidden; background: var(--sand); }
+  .rr-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .rr-info h2 { font-size: 28px; font-weight: 500; }
+  .rr-facts { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-weight: 500; }
+  .rr-price { background: var(--sand); padding: 26px; }
+  :global(.rr-prompt) { color: var(--muted); }
+  :global(.rr-error) { font-weight: 600; }
+  :global(.rr-dates) { font-size: 14px; color: var(--muted); }
+  :global(.rr-total) { font-size: 34px; font-weight: 600; margin-top: 10px; }
+  :global(.rr-avg) { font-size: 14px; color: var(--muted); }
+  :global(.rr-break) { margin: 16px 0; border-bottom: 0; padding: 0; }
+  :global(.rr-break summary) { font-size: 15px; }
+  :global(.rr-break table) { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  :global(.rr-break td) { padding: 7px 0; border-bottom: 1px solid #e0e0e0; }
+  :global(.rr-break td:last-child) { text-align: right; white-space: nowrap; padding-left: 12px; }
+  :global(.rr-sum td) { font-weight: 700; }
+  :global(.rr-break p) { font-size: 13px; margin-top: 10px; }
+  :global(.rr-book) { width: 100%; }
+  :global(.rr-note) { font-size: 13px; color: var(--muted); margin-top: 12px; }
+  @media (max-width: 1100px) { .rr-room { grid-template-columns: 1fr 1fr; } .rr-price { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { .rr-room { grid-template-columns: 1fr; } }
+</style>

@@ -24,6 +24,7 @@ export type Property = {
   bookingUrl?: string;
   ownership: "owned" | "partner";
   partnerName?: string;
+  unavailable: { from: string; to: string }[];
   seoDescription?: string;
 };
 

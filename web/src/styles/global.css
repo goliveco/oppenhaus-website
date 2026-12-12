@@ -24,8 +24,8 @@ p { margin: 0; }
 
 .wrap { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
 .narrow { max-width: 760px; }
-.section { padding: 96px 0; }
-.section-sm { padding: 64px 0; }
+.section { padding-top: 96px; padding-bottom: 96px; }
+.section-sm { padding-top: 64px; padding-bottom: 64px; }
 .sand { background: var(--sand); }
 .eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 500; }
@@ -149,6 +149,10 @@ details p { margin-top: 10px; color: #2b2b2b; }
 .photo-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .photo-grid a:hover img { transform: scale(1.03); }
 
+.rr-tabs-inline { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin: 18px 0 8px; }
+.rr-tabs-inline a { padding: 12px 0; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.rr-tabs-inline a[aria-current="page"], .rr-tabs-inline a:hover { color: var(--ink); border-color: var(--ink); }
+
 /* Page header */
 .page-head { padding-top: 72px; padding-bottom: 40px; }
 .page-head h1 { font-size: clamp(36px, 5vw, 56px); font-weight: 500; }
@@ -221,7 +225,7 @@ details p { margin-top: 10px; color: #2b2b2b; }
 @media (max-width: 760px) {
   body { font-size: 16px; }
   .wrap { padding: 0 20px; }
-  .section { padding: 64px 0; }
+  .section { padding-top: 64px; padding-bottom: 64px; }
   .hdr { height: 72px; }
   .logo img { width: 160px; }
   .g2, .g3, .g4, .feature, .band, .foot, .pc-grid { grid-template-columns: 1fr; }

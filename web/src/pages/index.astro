@@ -49,9 +49,10 @@ const stories = [
             <p class="facts">
               <span>{featured.facts.bedrooms} bedrooms</span><span>{featured.facts.bathrooms} bathrooms</span><span>Sleeps {featured.facts.sleeps}, up to {featured.facts.maxGuests}</span>
             </p>
-            <p class="price"><strong>{ksh(featured.rates.fromNight)}</strong> a night · Corporate from {ksh(featured.rates.corporateFrom)} a month</p>
+            <p class="price">Choose your dates to see prices.</p>
             <div class="row" style="margin-top:28px">
-              <a class="btn" href={`/${featured.slug}`}>View &amp; book</a>
+              <a class="btn" href={`/${featured.slug}`}>View {featured.name}</a>
+              <a class="btn" href={`/${featured.slug}/rooms-rates`}>Check availability</a>
             </div>
           </div>
         </div>

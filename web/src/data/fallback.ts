@@ -20,6 +20,7 @@ export const properties: Property[] = [
     slug: "altura",
     status: "published",
     ownership: "owned",
+    unavailable: [{ from: "2026-12-12", to: "2027-01-12" }],
     collection: "residences",
     setting: "lakes-countryside",
     experiences: ["family-friendly", "work-long-stays"],
@@ -29,9 +30,9 @@ export const properties: Property[] = [
       "A fully furnished three-bedroom home off Limuru Road, with room for a visiting family, a project team or a month-long stay. Looked after by the Oppenhaus team.",
     facts: { bedrooms: 3, bathrooms: 2, beds: "1 queen and 2 single beds", sleeps: 4, maxGuests: 6 },
     audiences: [
-      { title: "Working nearby", text: "Invoiced to your company, from KSh 120,000 a month." },
+      { title: "Working nearby", text: "Invoiced to your company, with monthly corporate rates." },
       { title: "Family coming home", text: "Room for everyone and a kitchen for proper meals." },
-      { title: "Staying longer", text: "35% off 28+ nights, with the rules set out before you pay." },
+      { title: "Staying longer", text: "The longer you stay, the lower the nightly rate." },
     ],
     rooms: [
       { title: "Living and dining", text: "Sofa set, TV and a dining table for six." },
