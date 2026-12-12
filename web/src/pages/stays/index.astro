@@ -15,7 +15,7 @@ const soon = props.filter((p) => p.status === "comingSoon");
     <p class="lead" style="margin-top:16px">Every place in the collection has been visited, stayed in and checked by us. We're opening on the coast, in safari country and in the mountains during 2027.</p>
   </div>
   <section class="section-sm" style="padding-top:0">
-    <div class="wrap grid g3">
+    <div class="wrap grid g3 pc-grid">
       {live.map((p) => <PropertyCard p={p} />)}
       {soon.map((p) => <PropertyCard p={p} />)}
     </div>

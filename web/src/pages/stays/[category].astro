@@ -22,7 +22,7 @@ const list = all.filter((p) => (c.kind === "setting" ? p.setting === c.slug : p.
   <section class="section-sm" style="padding-top:0">
     <div class="wrap">
       {list.length > 0 ? (
-        <div class="grid g3">{list.map((p) => <PropertyCard p={p} />)}</div>
+        <div class="grid g3 pc-grid">{list.map((p) => <PropertyCard p={p} />)}</div>
       ) : (
         <div class="sand" style="border-radius:18px;padding:56px;text-align:center">
           <p class="eyebrow">Opening in 2027</p>

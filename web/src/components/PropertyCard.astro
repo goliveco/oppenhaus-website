@@ -1,22 +1,122 @@
 ---
 import type { Property } from "../lib/types";
-import { ksh } from "../lib/sanity";
-import { categoryBySlug } from "../data/categories";
+import { BOOKING_URL } from "../lib/sanity";
 interface Props { p: Property }
 const { p } = Astro.props;
 const soon = p.status === "comingSoon";
-const href = soon ? undefined : `/${p.slug}`;
-const Tag = soon ? "div" : "a";
+const partner = p.ownership === "partner";
+const photos = [
+  ...(p.heroImageUrl ? [{ url: p.heroImageUrl, alt: `${p.name}, ${p.location}` }] : []),
+  ...p.gallery,
+];
+const book = p.bookingUrl || BOOKING_URL;
 ---
-<Tag class:list={["card", { soon }]} href={href}>
-  <div class="card-img">
-    {p.heroImageUrl ? <img src={`${p.heroImageUrl}?w=900&auto=format`} alt={`${p.name}, ${p.location}`} loading="lazy" /> : <div class="ph">{p.name}<br />{p.location}</div>}
+<article class:list={["pc", { soon }]} data-pc>
+  <div class="pc-media">
+    <div class="pc-track" data-pc-track>
+      {photos.length > 0
+        ? photos.map((ph, i) => <img src={`${ph.url}?w=900&h=1125&fit=crop&auto=format`} alt={ph.alt || p.name} loading={i === 0 ? "lazy" : "lazy"} draggable="false" />)
+        : <div class="pc-ph">{p.name}</div>}
+    </div>
+    {photos.length > 1 && (<>
+      <button class="pc-arrow prev" type="button" aria-label={`Previous photo of ${p.name}`} data-pc-prev><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="pc-arrow next" type="button" aria-label={`Next photo of ${p.name}`} data-pc-next><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="pc-dots" aria-hidden="true">{photos.map((_, i) => <span class:list={{ on: i === 0 }} />)}</div>
+    </>)}
+    {soon
+      ? <span class="pc-badge">Opening soon</span>
+      : (
+        <div class="pc-actions">
+          <a class="pc-btn ghost" href={`/${p.slug}`}>View {p.name}</a>
+          <a class="pc-btn solid" href={book} data-book data-owner={p.ownership} data-property={p.slug} data-property-name={partner ? (p.partnerName || p.name) : p.name}>Check availability</a>
+        </div>
+      )}
   </div>
-  <div class="row" style="margin-top:14px;gap:8px">
-    <span class="tag">{categoryBySlug(p.setting)?.label ?? p.setting}</span>
-    {soon && <span class="tag">Opening soon</span>}
+  <div class="pc-body">
+    <div class="pc-title">
+      <h3>{soon ? p.name : <a href={`/${p.slug}`}>{p.name}</a>}</h3>
+      <button class="pc-save" type="button" aria-label={`Save ${p.name}`} aria-pressed="false" data-pc-save={p.slug}>
+        <svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 1.5h22v26.5l-11-9-11 9z"/></svg>
+      </button>
+    </div>
+    <p class="pc-loc">{p.location}</p>
+    <p class="pc-text">{p.tagline || p.summary}</p>
   </div>
-  <h3>{p.name}</h3>
-  <p>{p.location}</p>
-  {!soon && p.rates.fromNight && <p>From <strong style="color:var(--ink)">{ksh(p.rates.fromNight)}</strong> a night</p>}
-</Tag>
+</article>
+
+<script>
+  // Photo carousel per card, and saved stays (kept in this browser for now).
+  const SAVED = "oppenhaus-saved";
+  const readSaved = (): string[] => { try { return JSON.parse(localStorage.getItem(SAVED) || "[]"); } catch { return []; } };
+  const writeSaved = (v: string[]) => { try { localStorage.setItem(SAVED, JSON.stringify(v)); } catch {} };
+
+  document.querySelectorAll<HTMLElement>("[data-pc]").forEach((card) => {
+    const track = card.querySelector<HTMLElement>("[data-pc-track]");
+    const dots = card.querySelectorAll<HTMLElement>(".pc-dots span");
+    const count = track?.children.length || 0;
+    let i = 0;
+    const go = (n: number) => {
+      if (!track || count < 2) return;
+      i = (n + count) % count;
+      track.style.transform = `translateX(-${i * 100}%)`;
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+    };
+    card.querySelector("[data-pc-prev]")?.addEventListener("click", () => go(i - 1));
+    card.querySelector("[data-pc-next]")?.addEventListener("click", () => go(i + 1));
+    let x0: number | null = null;
+    track?.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    track?.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) go(dx < 0 ? i + 1 : i - 1);
+      x0 = null;
+    });
+
+    const save = card.querySelector<HTMLButtonElement>("[data-pc-save]");
+    if (save) {
+      const slug = save.dataset.pcSave!;
+      const sync = () => save.setAttribute("aria-pressed", String(readSaved().includes(slug)));
+      sync();
+      save.addEventListener("click", () => {
+        const s = readSaved();
+        writeSaved(s.includes(slug) ? s.filter((x) => x !== slug) : [...s, slug]);
+        sync();
+      });
+    }
+  });
+</script>
+
+<style>
+  .pc { display: flex; flex-direction: column; }
+  .pc-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--sand); }
+  .pc-track { display: flex; height: 100%; transition: transform .45s ease; }
+  .pc-track img, .pc-ph { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+  .pc-ph { display: grid; place-items: center; font-weight: 600; color: var(--muted); background: linear-gradient(135deg, #efefef, #e3e3e3); }
+  .pc-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 50%; border: 0; background: #fff; color: #000; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.18); opacity: 0; transition: opacity .2s ease; }
+  .pc-arrow.prev { left: 18px; }
+  .pc-arrow.next { right: 18px; }
+  .pc-dots { position: absolute; left: 0; right: 0; top: 16px; display: flex; justify-content: center; gap: 6px; }
+  .pc-dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.55); }
+  .pc-dots span.on { background: #fff; }
+  .pc-actions { position: absolute; left: 18px; right: 18px; bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+  .pc-btn { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 16px; border-radius: 999px; font: 600 16px/1.1 var(--font); text-decoration: none; text-align: center; border: 1.5px solid #fff; }
+  .pc-btn.ghost { color: #fff; background: rgba(0,0,0,.15); backdrop-filter: blur(2px); }
+  .pc-btn.ghost:hover { background: rgba(0,0,0,.35); color: #fff; }
+  .pc-btn.solid { background: #fff; color: #000; }
+  .pc-btn.solid:hover { background: #f0f0f0; color: #000; }
+  .pc-badge { position: absolute; left: 18px; bottom: 18px; background: #fff; color: #000; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; }
+  .pc:hover .pc-arrow, .pc:focus-within .pc-arrow, .pc:hover .pc-actions, .pc:focus-within .pc-actions { opacity: 1; transform: none; }
+  .pc:hover .pc-arrow, .pc:focus-within .pc-arrow { transform: translateY(-50%); }
+  @media (hover: none) { .pc-arrow, .pc-actions { opacity: 1; transform: none; } .pc-arrow { transform: translateY(-50%); width: 44px; height: 44px; } }
+  .pc-body { padding-top: 22px; }
+  .pc-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .pc-title h3 { font-size: 26px; font-weight: 500; line-height: 1.15; }
+  .pc-title h3 a { color: inherit; text-decoration: none; }
+  .pc-title h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .pc-save { background: none; border: 0; padding: 2px; color: #000; cursor: pointer; flex: none; }
+  .pc-save[aria-pressed="true"] svg { fill: #000; }
+  .pc-loc { font-weight: 600; margin-top: 8px; }
+  .pc-text { margin-top: 14px; color: #2b2b2b; }
+  .soon .pc-media { opacity: .9; }
+  @media (max-width: 760px) { .pc-btn { font-size: 15px; padding: 0 10px; white-space: nowrap; min-height: 50px; } .pc-actions { gap: 8px; left: 12px; right: 12px; bottom: 12px; } .pc-title h3 { font-size: 23px; } }
+</style>
