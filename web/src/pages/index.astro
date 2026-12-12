@@ -21,8 +21,8 @@ const stories = [
     <video data-hero-video src={s.heroVideoUrl} poster={s.heroPosterUrl} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
     <div class="wrap hero-inner">
       <h1><strong>{s.heroHeadline}</strong> {s.heroSubline}</h1>
+      <button class="pause" type="button" data-pause aria-label="Pause background video">Pause</button>
     </div>
-    <button class="pause" type="button" data-pause aria-label="Pause background video">Pause</button>
   </section>
 
   <CategoryStrip />
