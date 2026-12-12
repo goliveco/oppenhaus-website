@@ -2,11 +2,11 @@
 import { BOOKING_URL } from "../lib/sanity";
 interface Props { overlay?: boolean }
 const { overlay = false } = Astro.props;
-const logo = overlay ? "/logo-white.svg" : "/logo-black.svg";
+const logo = overlay ? "/oppenhaus-logo-white.png" : "/oppenhaus-logo-black.png";
 ---
 <header class:list={["site-header", { solid: !overlay }]}>
   <div class="wrap hdr">
-    <a href="/" class="logo" aria-label="Oppenhaus home"><img src={logo} alt="Oppenhaus" width="210" height="13" /></a>
+    <a href="/" class="logo" aria-label="Oppenhaus home"><img src={logo} alt="Oppenhaus" width="210" height="19" /></a>
 
     <form class="search" action={BOOKING_URL} method="get" role="search" aria-label="Search stays">
       <label>
@@ -49,7 +49,7 @@ const logo = overlay ? "/logo-white.svg" : "/logo-black.svg";
   </div>
   <div class="drawer" data-drawer role="dialog" aria-label="Menu">
     <div class="row between" style="margin-bottom:16px">
-      <img src="/logo-black.svg" alt="Oppenhaus" width="160" />
+      <img src="/oppenhaus-logo-black.png" alt="Oppenhaus" width="160" />
       <button class="menu-btn" style="display:inline-flex" type="button" aria-label="Close menu" data-close-menu>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
