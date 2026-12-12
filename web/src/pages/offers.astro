@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import { getProperty, BOOKING_URL } from "../lib/sanity";
+const altura = await getProperty("altura");
+const imgs = altura ? [altura.gallery[0]?.url, altura.heroImageUrl, altura.gallery[1]?.url] : [];
+---
+<Base title="Offers" description="Oppenhaus offers: save up to 40% on longer stays, and monthly corporate rates from KSh 120,000.">
+  <div class="wrap page-head">
+    <p class="eyebrow">Offers</p>
+    <h1 style="margin-top:12px">Stay longer, pay less.</h1>
+    <p class="lead" style="margin-top:16px">Our rates drop the longer you stay. Discounts apply automatically when you book.</p>
+  </div>
+  <section class="section-sm" style="padding-top:0">
+    <div class="wrap grid g3">
+      {[
+        { t: "Week away", d: "10% off stays of 7 to 27 nights.", img: imgs[0] },
+        { t: "A month or more", d: "35% off stays of 28 to 89 nights.", img: imgs[1] },
+        { t: "Settle in", d: "40% off stays of 90 nights or more.", img: imgs[2] },
+      ].map((o) => (
+        <a class="card" href={BOOKING_URL}>
+          <div class="card-img">{o.img ? <img src={`${o.img}?w=900&auto=format`} alt="Altura, Tilisi" loading="lazy" /> : <div class="ph">{o.t}</div>}</div>
+          <h3>{o.t}</h3>
+          <p>{o.d}</p>
+        </a>
+      ))}
+    </div>
+    <p class="wrap muted" style="margin-top:28px;font-size:15px">Discounts apply to the nightly rate for the whole stay. The cleaning fee and other charges on the <a href="/rates">Rates page</a> still apply. See our <a href="/terms">Terms and Conditions</a>.</p>
+  </section>
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="band">
+        <div class="stack"><p class="eyebrow">Corporate</p><h2 class="h2">Monthly rates for teams, from KSh 120,000.</h2><p>Invoiced to your company, with a lease and receipts for every stay.</p></div>
+        <div class="row" style="justify-content:flex-end"><a class="btn" href="/corporate">Corporate stays</a></div>
+      </div>
+    </div>
+  </section>
+</Base>

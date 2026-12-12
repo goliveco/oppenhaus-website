@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import { getSettings, BOOKING_URL } from "../lib/sanity";
+const s = await getSettings();
+const wa = `https://wa.me/${s.whatsapp}?text=${encodeURIComponent("Hello Oppenhaus, ")}`;
+const phone = s.phones[0];
+---
+<Base title="Contact" description="Contact Oppenhaus about a stay, a corporate booking or listing your property.">
+  <div class="wrap narrow page-head">
+    <p class="eyebrow">Contact</p>
+    <h1 style="margin-top:12px">Talk to the Oppenhaus team.</h1>
+    <p class="lead" style="margin-top:16px">For dates and prices, the quickest way is to check availability online. For anything else, message us and the team will reply.</p>
+  </div>
+  <div class="wrap narrow" style="padding-bottom:110px">
+    <div class="grid g3">
+      <div class="step"><h3 class="h3">Book a stay</h3><p class="muted" style="margin:8px 0 18px">See live dates and the full price.</p><a class="btn" href={BOOKING_URL}>Check dates</a></div>
+      <div class="step"><h3 class="h3">Message us</h3><p class="muted" style="margin:8px 0 18px">Questions, corporate quotes and requests.</p><a class="btn" href={wa}>WhatsApp</a></div>
+      <div class="step"><h3 class="h3">Call bookings</h3><p class="muted" style="margin:8px 0 18px">Speak to the team directly.</p>{phone && <a class="btn" href={`tel:${phone.dial}`}>Call</a>}</div>
+    </div>
+    <p class="muted" style="margin-top:56px;font-size:15px">Oppenhaus Realestate Limited, Nairobi, Kenya. For privacy requests, start your message with "Privacy request". See our <a href="/privacy">Privacy Policy</a>.</p>
+  </div>
+</Base>

@@ -1,0 +1,134 @@
+---
+// Cookie consent: Essential (always on), Functional (analytics), Marketing.
+// Choices are stored in this browser only. Scripts for analytics or ads must wait for
+// window.oppenhausConsent.functional / .marketing, or listen for the "oppenhaus:consent" event.
+---
+<div class="cc-bar" data-cc-bar hidden role="region" aria-label="Cookie notice">
+  <div class="cc-bar-text">
+    <strong>Your privacy</strong>
+    <p>We use essential cookies to run this site. With your permission we would also use analytics and marketing cookies. You can change your choice at any time under Cookie settings. <a href="/cookies">Cookie policy</a></p>
+  </div>
+  <div class="cc-bar-actions">
+    <button class="btn" type="button" data-cc-reject>Reject non-essential</button>
+    <button class="btn" type="button" data-cc-open>Settings</button>
+    <button class="btn cc-solid" type="button" data-cc-accept>Accept all</button>
+  </div>
+</div>
+
+<div class="cc-modal" data-cc-modal hidden role="dialog" aria-modal="true" aria-labelledby="cc-title">
+  <div class="cc-panel">
+    <div class="cc-head">
+      <h2 id="cc-title">Privacy settings</h2>
+      <button class="cc-x" type="button" data-cc-close aria-label="Close">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <p class="cc-intro">Cookies are small files a website stores on your device. We may use cookies that are strictly necessary for this site without asking. For every other type we need your permission. Some cookies are set by third-party services that appear on our pages. Read our <a href="/cookies">Cookie policy</a> and <a href="/privacy">Privacy policy</a>.</p>
+
+    <div class="cc-cat">
+      <div><h3>Essential</h3><p>Needed for the site to work, such as remembering this choice. Always on.</p></div>
+      <label class="cc-toggle"><input type="checkbox" checked disabled aria-label="Essential cookies, always on" /><span></span></label>
+    </div>
+    <div class="cc-cat">
+      <div><h3>Functional</h3><p>Help us understand how the site is used so we can improve it, for example page visits.</p></div>
+      <label class="cc-toggle"><input type="checkbox" data-cc-functional aria-label="Functional cookies" /><span></span></label>
+    </div>
+    <div class="cc-cat">
+      <div><h3>Marketing</h3><p>Used by advertising partners to show you relevant Oppenhaus ads on other sites.</p></div>
+      <label class="cc-toggle"><input type="checkbox" data-cc-marketing aria-label="Marketing cookies" /><span></span></label>
+    </div>
+
+    <div class="cc-foot">
+      <button class="btn" type="button" data-cc-save>Save settings</button>
+      <button class="btn cc-solid" type="button" data-cc-accept>Accept all</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = "oppenhaus-consent";
+  const VERSION = 1;
+  type Consent = { v: number; functional: boolean; marketing: boolean; at: string };
+
+  const bar = document.querySelector<HTMLElement>("[data-cc-bar]");
+  const modal = document.querySelector<HTMLElement>("[data-cc-modal]");
+  const fn = document.querySelector<HTMLInputElement>("[data-cc-functional]");
+  const mk = document.querySelector<HTMLInputElement>("[data-cc-marketing]");
+
+  function read(): Consent | null {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) || "null");
+      return c && c.v === VERSION ? c : null;
+    } catch { return null; }
+  }
+  function apply(c: Consent) {
+    (window as any).oppenhausConsent = c;
+    window.dispatchEvent(new CustomEvent("oppenhaus:consent", { detail: c }));
+  }
+  function save(functional: boolean, marketing: boolean) {
+    const c: Consent = { v: VERSION, functional, marketing, at: new Date().toISOString() };
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {}
+    apply(c);
+    if (bar) bar.hidden = true;
+    closeModal();
+  }
+  function openModal() {
+    const c = read();
+    if (fn) fn.checked = !!c?.functional;
+    if (mk) mk.checked = !!c?.marketing;
+    if (modal) { modal.hidden = false; modal.querySelector<HTMLElement>("[data-cc-close]")?.focus(); }
+  }
+  function closeModal() { if (modal) modal.hidden = true; }
+
+  const existing = read();
+  if (existing) apply(existing);
+  else if (bar) bar.hidden = false;
+
+  document.querySelectorAll("[data-cc-accept]").forEach((b) => b.addEventListener("click", () => save(true, true)));
+  document.querySelector("[data-cc-reject]")?.addEventListener("click", () => save(false, false));
+  document.querySelector("[data-cc-save]")?.addEventListener("click", () => save(!!fn?.checked, !!mk?.checked));
+  document.querySelectorAll("[data-cc-open]").forEach((b) => b.addEventListener("click", openModal));
+  document.querySelector("[data-cc-close]")?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  // Any element with data-cookie-settings (footer link, cookie policy page) reopens the settings.
+  document.querySelectorAll("[data-cookie-settings]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openModal(); }));
+</script>
+
+<style>
+  .cc-bar { position: fixed; left: 20px; right: 20px; bottom: 20px; z-index: 60; background: #fff; color: #000; border: 1px solid #e4e4e4; border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.18); padding: 22px 26px; display: flex; gap: 24px; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; }
+  .cc-bar[hidden], .cc-modal[hidden] { display: none; }
+  .cc-bar-text { max-width: 640px; font-size: 15px; }
+  .cc-bar-text strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .cc-bar-text a, .cc-intro a { color: #000; }
+  .cc-bar-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .cc-bar .btn, .cc-modal .btn { min-height: 46px; padding: 0 22px; font-size: 15px; }
+  .cc-solid { background: #000 !important; color: #fff !important; border-color: #000 !important; }
+  .cc-solid:hover { background: #2a2a2a !important; }
+  .cc-modal { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; }
+  .cc-panel { background: #fff; color: #000; border-radius: 4px; width: 100%; max-width: 760px; max-height: calc(100vh - 40px); overflow: auto; padding: 36px 40px 28px; }
+  .cc-head { display: flex; justify-content: space-between; align-items: center; }
+  .cc-head h2 { font-size: 26px; font-weight: 600; }
+  .cc-x { background: none; border: 0; cursor: pointer; padding: 6px; color: #000; }
+  .cc-intro { margin: 14px 0 24px; font-size: 16px; color: #2b2b2b; }
+  .cc-cat { display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid #e4e4e4; border-radius: 6px; padding: 18px 20px; margin-bottom: 12px; }
+  .cc-cat h3 { font-size: 18px; font-weight: 600; }
+  .cc-cat p { font-size: 15px; color: #666; margin-top: 4px; }
+  .cc-toggle { position: relative; flex: none; width: 52px; height: 30px; }
+  .cc-toggle input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .cc-toggle input:disabled { cursor: not-allowed; }
+  .cc-toggle span { position: absolute; inset: 0; background: #ddd; border-radius: 999px; transition: background .2s; }
+  .cc-toggle span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .cc-toggle input:checked + span { background: #000; }
+  .cc-toggle input:checked + span::after { transform: translateX(22px); }
+  .cc-toggle input:focus-visible + span { outline: 3px solid #cfcfcf; outline-offset: 2px; }
+  .cc-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+  .cc-foot .btn { width: 100%; }
+  @media (max-width: 760px) {
+    .cc-bar { flex-direction: column; align-items: stretch; left: 10px; right: 10px; bottom: 10px; padding: 18px; }
+    .cc-bar-actions { justify-content: stretch; }
+    .cc-bar-actions .btn { flex: 1 1 auto; }
+    .cc-panel { padding: 24px 20px; }
+    .cc-foot { grid-template-columns: 1fr; }
+  }
+</style>

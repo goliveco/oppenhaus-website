@@ -1,0 +1,41 @@
+---
+import Base from "./Base.astro";
+interface Props { title: string; description: string; updated: string }
+const { title, description, updated } = Astro.props;
+---
+<Base title={title} description={description}>
+  <div class="wrap legal">
+    <nav class="legal-nav" aria-label="Legal">
+      <a href="/terms" aria-current={Astro.url.pathname.startsWith("/terms") ? "page" : undefined}>Terms and Conditions</a>
+      <a href="/privacy" aria-current={Astro.url.pathname.startsWith("/privacy") ? "page" : undefined}>Privacy Policy</a>
+      <a href="/cookies" aria-current={Astro.url.pathname.startsWith("/cookies") ? "page" : undefined}>Cookie Policy</a>
+    </nav>
+    <article class="legal-body">
+      <h1>{title}</h1>
+      <p class="muted" style="margin-top:12px">Last updated {updated}</p>
+      <slot />
+    </article>
+  </div>
+</Base>
+
+<style>
+  .legal { display: grid; grid-template-columns: 240px minmax(0, 760px); gap: 64px; padding-top: 64px; padding-bottom: 120px; }
+  .legal-nav { position: sticky; top: 112px; align-self: start; display: flex; flex-direction: column; gap: 12px; font-weight: 600; }
+  .legal-nav a { color: var(--muted); text-decoration: none; }
+  .legal-nav a[aria-current="page"], .legal-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .legal-body h1 { font-size: clamp(34px, 4.5vw, 50px); font-weight: 500; }
+  .legal-body :global(h2) { font-size: 22px; margin: 44px 0 12px; }
+  .legal-body :global(h3) { font-size: 18px; margin: 24px 0 8px; }
+  .legal-body :global(p), .legal-body :global(li) { font-size: 17px; color: #2b2b2b; }
+  .legal-body :global(p + p) { margin-top: 12px; }
+  .legal-body :global(ul), .legal-body :global(ol) { padding-left: 22px; margin: 10px 0; }
+  .legal-body :global(li + li) { margin-top: 6px; }
+  .legal-body :global(table) { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+  .legal-body :global(th), .legal-body :global(td) { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--line); }
+  .legal-body :global(th) { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .legal-body :global(a) { color: var(--ink); }
+  @media (max-width: 900px) {
+    .legal { grid-template-columns: 1fr; gap: 24px; padding-top: 40px; }
+    .legal-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 8px 20px; }
+  }
+</style>

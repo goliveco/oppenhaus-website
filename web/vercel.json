@@ -142,11 +142,6 @@
       "source": "/vetting-standards/:path*",
       "destination": "/",
       "permanent": true
-    },
-    {
-      "source": "/contact",
-      "destination": "/our-story",
-      "permanent": true
     }
   ]
 }
