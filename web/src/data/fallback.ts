@@ -7,8 +7,8 @@ export const settings: Settings = {
   heroVideoUrl: "/hero.mp4",
   heroPosterUrl: "/hero-poster.jpg",
   phones: [
-    { name: "Lincoln", number: "0720 975 909", dial: "+254720975909" },
-    { name: "Patricia", number: "0722 981 271", dial: "+254722981271" },
+    { name: "Bookings", number: "0720 975 909", dial: "+254720975909" },
+    { name: "Bookings (alt)", number: "0722 981 271", dial: "+254722981271" },
   ],
   whatsapp: "254720975909",
   email: "",
@@ -25,7 +25,7 @@ export const properties: Property[] = [
     location: "Maisha Mapya, Tilisi, off Limuru Road",
     tagline: "A three-bedroom home in Tilisi, ready when you land.",
     summary:
-      "A fully furnished three-bedroom home off Limuru Road, with room for a visiting family, a project team or a month-long stay. Hosted by Lincoln and Patricia.",
+      "A fully furnished three-bedroom home off Limuru Road, with room for a visiting family, a project team or a month-long stay. Looked after by the Oppenhaus team.",
     facts: { bedrooms: 3, bathrooms: 2, beds: "1 queen and 2 single beds", sleeps: 4, maxGuests: 6 },
     audiences: [
       { title: "Working nearby", text: "Invoiced to your company, from KSh 120,000 a month." },

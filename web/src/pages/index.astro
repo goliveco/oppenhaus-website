@@ -11,7 +11,7 @@ const openSettings = new Set(live.map((p) => p.setting));
 const settingCards = SETTINGS.map((c) => ({ ...c, open: openSettings.has(c.slug) }));
 const stories = [
   ...posts.map((p) => ({ title: p.title, href: `/magazine/${p.slug}`, tag: p.category, text: p.excerpt, img: p.heroImageUrl })),
-  { title: "Meet Lincoln and Patricia", href: "/our-story", tag: "People", text: "Why two Nairobi hosts started a collection of independent stays.", img: "" },
+  { title: "Why we started Oppenhaus", href: "/our-story", tag: "People", text: "How one home in Tilisi became a collection of independent stays.", img: "" },
   { title: "A month in Tilisi, invoiced properly", href: "/corporate", tag: "Corporate", text: "How a project team lives and works from Altura for a month.", img: "" },
 ].slice(0, 3);
 ---
