@@ -17,7 +17,8 @@ export async function getStaticPaths() {
 const { p } = Astro.props as { p: Property };
 const book = p.bookingUrl || BOOKING_URL;
 const gallery = p.gallery.length ? p.gallery : [];
-const slots = [0, 1, 2].map((i) => (i === 0 && p.heroImageUrl ? { url: p.heroImageUrl, alt: `${p.name}` } : gallery[i - (p.heroImageUrl ? 1 : 0)]));
+const photos = [...(p.heroImageUrl ? [{ url: p.heroImageUrl, alt: `${p.name}, living and dining` }] : []), ...gallery];
+const slots = [0, 1, 2].map((i) => photos[i]);
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Accommodation",
@@ -59,6 +60,17 @@ const jsonLd = {
             <h2 class="h3" style="margin-bottom:20px">Who it's for</h2>
             <div class="grid g3">
               {p.audiences.map((a) => <div class="step"><h3 style="font-size:18px">{a.title}</h3><p class="muted" style="margin-top:8px;font-size:15px">{a.text}</p></div>)}
+            </div>
+          </div>
+        )}
+
+        {photos.length > 0 && (
+          <div style="margin-top:56px">
+            <h2 class="h3" style="margin-bottom:20px">Photos</h2>
+            <div class="photo-grid">
+              {photos.map((ph) => (
+                <a href={ph.url} target="_blank" rel="noopener"><img src={`${ph.url}?w=900&auto=format`} alt={ph.alt || p.name} loading="lazy" /></a>
+              ))}
             </div>
           </div>
         )}

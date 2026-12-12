@@ -53,8 +53,12 @@ export const properties: Property[] = [
       { q: "Can you invoice my company?", a: "Yes. Corporate stays are invoiced to the company, with a lease and receipts for every stay." },
       { q: "Can I book from abroad?", a: "Yes. Request your dates online, and pay by bank transfer once your hosts confirm the price." },
     ],
-    heroImageUrl: "",
-    gallery: [],
+    heroImageUrl: "https://cdn.sanity.io/images/8qtwgpk4/production/5026c1ea83eb28c6429b09c262e4ab5c2d621435-560x373.webp",
+    gallery: [
+      { url: "https://cdn.sanity.io/images/8qtwgpk4/production/f66d7d127c27442fa2933f3fcf2c5e1bcb2785bc-560x373.webp", alt: "Altura master bedroom" },
+      { url: "https://cdn.sanity.io/images/8qtwgpk4/production/dcd1b8c2afd236c4d9652a760bb67d55c8757767-560x373.webp", alt: "Altura kitchen" },
+      { url: "https://cdn.sanity.io/images/8qtwgpk4/production/eff2ba8a01e705e96322075050f49a6b2697afc2-640x427.webp", alt: "Altura bathroom" },
+    ],
     seoDescription: "Altura is a furnished three-bedroom home in Tilisi, off Limuru Road. Nightly from KSh 8,500, corporate from KSh 120,000 a month.",
   },
 ];

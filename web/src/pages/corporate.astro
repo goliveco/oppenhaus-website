@@ -1,7 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import { getSettings, BOOKING_URL } from "../lib/sanity";
+import { getSettings, getProperty, BOOKING_URL } from "../lib/sanity";
 const s = await getSettings();
+const altura = await getProperty("altura");
+const pics = altura ? [altura.heroImageUrl, ...altura.gallery.map((g) => g.url)].filter(Boolean).slice(0, 3) : [];
 const wa = `https://wa.me/${s.whatsapp}?text=${encodeURIComponent("Hello Oppenhaus, I'd like a quote for a corporate stay at Altura.")}`;
 ---
 <Base title="Corporate stays" description="Furnished three-bedroom housing in Tilisi for project teams, relocations and visiting staff, invoiced to your company from KSh 120,000 a month.">
@@ -11,6 +13,12 @@ const wa = `https://wa.me/${s.whatsapp}?text=${encodeURIComponent("Hello Oppenha
     <p class="lead" style="margin-top:16px">Altura is a furnished three-bedroom home in Tilisi, off Limuru Road. It suits project teams, relocating staff and visiting consultants who need a proper home for a month or longer.</p>
     <div class="row" style="margin-top:28px"><a class="btn" href={wa}>Ask for a quote on WhatsApp</a><a class="btn" href={BOOKING_URL}>Check dates</a></div>
   </div>
+
+  {pics.length > 0 && (
+    <div class="wrap grid g3" style="margin-bottom:64px">
+      {pics.map((u) => <div class="card-img"><img src={`${u}?w=900&auto=format`} alt="Altura, Tilisi" loading="lazy" /></div>)}
+    </div>
+  )}
 
   <section class="section-sm sand">
     <div class="wrap">

@@ -7,7 +7,7 @@ const dataset = import.meta.env.PUBLIC_SANITY_DATASET || "production";
 
 export const BOOKING_URL = import.meta.env.PUBLIC_BOOKING_URL || "https://oppenhaus-stays.vercel.app";
 
-const client = createClient({ projectId, dataset, apiVersion: "2025-02-19", useCdn: true, maxRetries: 0, timeout: 8000 } as any);
+const client = createClient({ projectId, dataset, apiVersion: "2025-02-19", useCdn: false, maxRetries: 0, timeout: 8000 } as any);
 
 // Set SANITY_OFFLINE=1 to build from bundled content only.
 const offline = import.meta.env.SANITY_OFFLINE === "1" || process.env.SANITY_OFFLINE === "1";
