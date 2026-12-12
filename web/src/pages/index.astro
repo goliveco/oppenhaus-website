@@ -50,8 +50,7 @@ const stories = [
             </p>
             <p class="price"><strong>{ksh(featured.rates.fromNight)}</strong> a night · Corporate from {ksh(featured.rates.corporateFrom)} a month</p>
             <div class="row" style="margin-top:28px">
-              <a class="btn btn-navy" href={`/${featured.slug}`}>View {featured.name}</a>
-              <a class="btn btn-line" href={featured.bookingUrl || BOOKING_URL}>Check dates</a>
+              <a class="btn" href={`/${featured.slug}`}>View &amp; book</a>
             </div>
           </div>
         </div>
@@ -123,8 +122,8 @@ const stories = [
           <p>Project teams, relocations and visiting staff. Monthly rates from {ksh(featured?.rates.corporateFrom ?? 120000)}, with a lease and receipts for every stay.</p>
         </div>
         <div class="row" style="justify-content:flex-end">
-          <a class="btn btn-white" href="/corporate">Corporate stays</a>
-          <a class="btn btn-line" style="border-color:#fff;color:#fff" href="/rates">See rates</a>
+          <a class="btn" href="/corporate">Corporate stays</a>
+          <a class="btn" href="/rates">See rates</a>
         </div>
       </div>
     </div>
