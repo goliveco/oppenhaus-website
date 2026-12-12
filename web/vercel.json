@@ -2,6 +2,151 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
-    { "source": "/(.*)\\.(mp4|png|jpg|svg|woff2)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    {
+      "source": "/(.*)\\.(mp4|png|jpg|svg|woff2)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/assets",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/be-an-expert",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/calculators",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/category",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/checkout",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/directory",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/experts",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/for-you",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/group",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge-hub",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/legal",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/request",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/vetting-standards",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/be-an-expert/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/calculators/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/checkout/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/directory/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/experts/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/for-you/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/group/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge-hub/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/legal/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/request/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/vetting-standards/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/our-story",
+      "permanent": true
+    }
   ]
 }
