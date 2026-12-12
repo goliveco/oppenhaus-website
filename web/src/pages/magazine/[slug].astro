@@ -6,9 +6,10 @@ import type { Post } from "../../lib/types";
 export async function getStaticPaths() {
   const { getPosts } = await import("../../lib/sanity");
   const posts = await getPosts();
-  return posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+  const titles = Object.fromEntries(posts.map((x) => [x.title, x.slug]));
+  return posts.map((p) => ({ params: { slug: p.slug }, props: { p, titles } }));
 }
-const { p } = Astro.props as { p: Post };
+const { p, titles } = Astro.props as { p: Post; titles: Record<string, string> };
 // Split section text into paragraphs; "Name, place: text" gets the name in bold.
 const paras = (text: string) => (text || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => {
   const i = t.indexOf(": ");
@@ -27,7 +28,9 @@ const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline:
     </div>
     {p.heroImageUrl && <div class="wrap"><img src={`${p.heroImageUrl}?w=1600&auto=format`} alt="" style="width:100%;border-radius:18px;aspect-ratio:16/8;object-fit:cover" /></div>}
     <div class="wrap narrow article section-sm" style="padding-top:24px">
-      {Array.isArray(p.body) && p.body.length > 0 ? <PortableText value={p.body as any} /> : p.sections.map((s) => (<><h2>{s.heading}</h2>{paras(s.text).map((t) => <p>{t.lead && <strong>{t.lead}: </strong>}{t.body}</p>)}</>))}
+      {Array.isArray(p.body) && p.body.length > 0 ? <PortableText value={p.body as any} /> : p.sections.map((s) => (<><h2>{s.heading}</h2>{paras(s.text).map((t) => titles[t.body] && !t.lead
+        ? <p><a href={`/magazine/${titles[t.body]}`} class="link-arrow">{t.body}</a></p>
+        : <p>{t.lead && <strong>{t.lead}: </strong>}{t.body}</p>)}</>))}
       <div class="sand" style="border-radius:18px;padding:32px;margin-top:56px">
         <h2 style="margin:0 0 8px;font-size:22px">Stay at Altura</h2>
         <p style="font-size:16px">A three-bedroom home in Tilisi, from KSh 8,500 a night.</p>
