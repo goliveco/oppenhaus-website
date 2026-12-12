@@ -2,7 +2,7 @@
 import { BOOKING_URL } from "../lib/sanity";
 interface Props { overlay?: boolean }
 const { overlay = false } = Astro.props;
-const logo = overlay ? "/logo-white.svg" : "/logo-navy.svg";
+const logo = overlay ? "/logo-white.svg" : "/logo-black.svg";
 ---
 <header class:list={["site-header", { solid: !overlay }]}>
   <div class="wrap hdr">
@@ -49,7 +49,7 @@ const logo = overlay ? "/logo-white.svg" : "/logo-navy.svg";
   </div>
   <div class="drawer" data-drawer role="dialog" aria-label="Menu">
     <div class="row between" style="margin-bottom:16px">
-      <img src="/logo-navy.svg" alt="Oppenhaus" width="160" />
+      <img src="/logo-black.svg" alt="Oppenhaus" width="160" />
       <button class="menu-btn" style="display:inline-flex" type="button" aria-label="Close menu" data-close-menu>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
