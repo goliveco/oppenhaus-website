@@ -1,7 +1,6 @@
 ---
-import { getSettings, BOOKING_URL } from "../lib/sanity";
+import { BOOKING_URL } from "../lib/sanity";
 import { SETTINGS } from "../data/categories";
-const s = await getSettings();
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -27,14 +26,6 @@ const year = new Date().getFullYear();
           <li><a href="/magazine">Magazine</a></li>
           <li><a href="/our-story">Our story</a></li>
           <li><a href="/partners">List your property</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Talk to us</h4>
-        <ul>
-          {s.phones.map((p) => <li><a href={`tel:${p.dial}`}>{p.name} · {p.number}</a></li>)}
-          {s.whatsapp && <li><a href={`https://wa.me/${s.whatsapp}`}>WhatsApp</a></li>}
-          {s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}
         </ul>
       </div>
     </div>
