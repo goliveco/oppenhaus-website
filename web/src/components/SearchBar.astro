@@ -1,0 +1,31 @@
+---
+import { BOOKING_URL } from "../lib/sanity";
+interface Props { variant?: "header" | "hero" }
+const { variant = "header" } = Astro.props;
+---
+<form class:list={["search", `search-${variant}`]} action={BOOKING_URL} method="get" role="search" data-book data-owner="general" aria-label="Search stays">
+  <label>
+    <span>Where</span>
+    <select name="destination" aria-label="Destination">
+      <option value="">Search destination</option>
+      <option value="tilisi">Tilisi, Limuru</option>
+      <option value="nairobi">Nairobi</option>
+    </select>
+  </label>
+  <label>
+    <span>When</span>
+    <input name="checkin" type="text" placeholder="Check-in – Check-out" onfocus="this.type='date'" aria-label="Check-in date" />
+  </label>
+  <label>
+    <span>Who</span>
+    <select name="guests" aria-label="Guests">
+      <option value="2">2 guests</option>
+      <option value="1">1 guest</option>
+      <option value="3">3 guests</option>
+      <option value="4">4 guests</option>
+      <option value="5">5 guests</option>
+      <option value="6">6 guests</option>
+    </select>
+  </label>
+  <button class="btn" type="submit">Search</button>
+</form>

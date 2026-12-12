@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import CategoryStrip from "../components/CategoryStrip.astro";
+import SearchBar from "../components/SearchBar.astro";
 import { getProperties, getPosts, getSettings, ksh, BOOKING_URL } from "../lib/sanity";
 import { SETTINGS } from "../data/categories";
 
@@ -20,9 +21,10 @@ const stories = [
   <section class="hero" aria-label="Welcome">
     <video data-hero-video src={s.heroVideoUrl} poster={s.heroPosterUrl} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
     <div class="wrap hero-inner">
-      <h1><strong style="font-weight:600">{s.heroHeadline}</strong> {s.heroSubline}</h1>
-      <button class="pause" type="button" data-pause aria-label="Pause background video">Pause</button>
+      <h1><strong>{s.heroHeadline}</strong> {s.heroSubline}</h1>
+      <SearchBar variant="hero" />
     </div>
+    <button class="pause" type="button" data-pause aria-label="Pause background video">Pause</button>
   </section>
 
   <CategoryStrip />
