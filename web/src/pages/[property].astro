@@ -7,7 +7,7 @@ import type { Property } from "../lib/types";
 export async function getStaticPaths() {
   const { getProperties } = await import("../lib/sanity");
   // Top-level paths used by other pages; a property can never take one of these.
-  const reserved = ["stays", "magazine", "corporate", "rates", "our-story", "partners", "contact", "offers", "terms", "privacy", "cookies", "404"];
+  const reserved = ["stays", "magazine", "corporate", "rates", "our-story", "partners", "contact", "offers", "terms", "cancellation", "privacy", "cookies", "404"];
   const all = await getProperties();
   return all
     .filter((p) => p.status === "published" && !reserved.includes(p.slug))

@@ -51,6 +51,7 @@ export const properties: Property[] = [
       { q: "How do I pay?", a: "In full when you confirm, by M-Pesa PayBill or bank transfer to Stanbic Bank. Details are on your invoice." },
       { q: "Is housekeeping included?", a: "The home is cleaned before you arrive. During your stay we can put you in touch with trusted local housekeepers, at about KSh 1,200 a visit." },
       { q: "Can you invoice my company?", a: "Yes. Corporate stays are invoiced to the company, with a lease and receipts for every stay." },
+      { q: "What if I need to cancel?", a: "Short stays get a full refund if you cancel 14 days or more before check-in (30 days in peak season). Stays of 28 nights or more get a full refund 30 days or more before check-in. See the Cancellation Policy for the full terms." },
       { q: "Can I book from abroad?", a: "Yes. Request your dates online, and pay by bank transfer once your hosts confirm the price." },
     ],
     heroImageUrl: "https://cdn.sanity.io/images/8qtwgpk4/production/5026c1ea83eb28c6429b09c262e4ab5c2d621435-560x373.webp",

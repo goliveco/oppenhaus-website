@@ -8,6 +8,7 @@ const { title, description, updated } = Astro.props;
     <nav class="legal-nav" aria-label="Legal">
       <a href="/terms" aria-current={Astro.url.pathname.startsWith("/terms") ? "page" : undefined}>Terms and Conditions</a>
       <a href="/privacy" aria-current={Astro.url.pathname.startsWith("/privacy") ? "page" : undefined}>Privacy Policy</a>
+      <a href="/cancellation" aria-current={Astro.url.pathname.startsWith("/cancellation") ? "page" : undefined}>Cancellation Policy</a>
       <a href="/cookies" aria-current={Astro.url.pathname.startsWith("/cookies") ? "page" : undefined}>Cookie Policy</a>
     </nav>
     <article class="legal-body">
