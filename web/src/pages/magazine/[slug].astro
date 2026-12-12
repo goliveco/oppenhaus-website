@@ -9,6 +9,11 @@ export async function getStaticPaths() {
   return posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props as { p: Post };
+// Split section text into paragraphs; "Name, place: text" gets the name in bold.
+const paras = (text: string) => (text || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => {
+  const i = t.indexOf(": ");
+  return i > 0 && i < 80 && !t.slice(0, i).includes(".") ? { lead: t.slice(0, i), body: t.slice(i + 2) } : { lead: "", body: t };
+});
 const fmt = new Date(p.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: p.title, datePublished: p.publishedAt, publisher: { "@type": "Organization", name: "Oppenhaus" } };
 ---
@@ -22,7 +27,7 @@ const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline:
     </div>
     {p.heroImageUrl && <div class="wrap"><img src={`${p.heroImageUrl}?w=1600&auto=format`} alt="" style="width:100%;border-radius:18px;aspect-ratio:16/8;object-fit:cover" /></div>}
     <div class="wrap narrow article section-sm" style="padding-top:24px">
-      {Array.isArray(p.body) && p.body.length > 0 ? <PortableText value={p.body as any} /> : p.sections.map((s) => (<><h2>{s.heading}</h2><p>{s.text}</p></>))}
+      {Array.isArray(p.body) && p.body.length > 0 ? <PortableText value={p.body as any} /> : p.sections.map((s) => (<><h2>{s.heading}</h2>{paras(s.text).map((t) => <p>{t.lead && <strong>{t.lead}: </strong>}{t.body}</p>)}</>))}
       <div class="sand" style="border-radius:18px;padding:32px;margin-top:56px">
         <h2 style="margin:0 0 8px;font-size:22px">Stay at Altura</h2>
         <p style="font-size:16px">A three-bedroom home in Tilisi, from KSh 8,500 a night.</p>

@@ -68,6 +68,17 @@ export const properties: Property[] = [
 
 export const posts: Post[] = [
   {
+    title: "Tea, coffee and waterfalls: things to do around Limuru",
+    slug: "things-to-do-around-limuru",
+    category: "Guide",
+    excerpt: "Tea farms you can walk through, coffee from bean to cup, gardens, horses and waterfalls, all within easy reach of Altura.",
+    publishedAt: "2026-12-12",
+    heroImageUrl: "",
+    sections: [
+      { heading: "Why Limuru", text: "Limuru and Tigoni sit high above Nairobi, among some of Kenya's oldest tea estates. Many farms open their gates to visitors. Call ahead before you go; most tours need booking at least a day in advance." },
+    ],
+  },
+  {
     title: "48 Hours Around Tilisi",
     slug: "48-hours-around-tilisi",
     category: "Guide",
