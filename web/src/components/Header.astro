@@ -1,0 +1,70 @@
+---
+import { BOOKING_URL } from "../lib/sanity";
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const logo = overlay ? "/logo-white.svg" : "/logo-navy.svg";
+---
+<header class:list={["site-header", { solid: !overlay }]}>
+  <div class="wrap hdr">
+    <a href="/" class="logo" aria-label="Oppenhaus home"><img src={logo} alt="Oppenhaus" width="210" height="13" /></a>
+
+    <form class="search" action={BOOKING_URL} method="get" role="search" aria-label="Search stays">
+      <label>
+        <span>Where</span>
+        <select name="destination" aria-label="Destination">
+          <option value="">Search destination</option>
+          <option value="tilisi">Tilisi, Limuru</option>
+          <option value="nairobi">Nairobi</option>
+        </select>
+      </label>
+      <label>
+        <span>When</span>
+        <input name="checkin" type="text" placeholder="Check-in – Check-out" onfocus="this.type='date'" aria-label="Check-in date" />
+      </label>
+      <label>
+        <span>Who</span>
+        <select name="guests" aria-label="Guests">
+          <option value="2">2 guests</option>
+          <option value="1">1 guest</option>
+          <option value="3">3 guests</option>
+          <option value="4">4 guests</option>
+          <option value="5">5 guests</option>
+          <option value="6">6 guests</option>
+        </select>
+      </label>
+      <button class="btn btn-navy" type="submit">Search</button>
+    </form>
+
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link" href="/stays">Stays</a>
+      <a class="nav-link" href="/corporate">Corporate</a>
+      <a class="nav-link" href="/magazine">Magazine</a>
+      <a class="nav-link" href={BOOKING_URL} aria-label="Your bookings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      </a>
+      <button class="menu-btn" type="button" aria-label="Open menu" data-open-menu>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+      </button>
+    </nav>
+  </div>
+  <div class="drawer" data-drawer role="dialog" aria-label="Menu">
+    <div class="row between" style="margin-bottom:16px">
+      <img src="/logo-navy.svg" alt="Oppenhaus" width="160" />
+      <button class="menu-btn" style="display:inline-flex" type="button" aria-label="Close menu" data-close-menu>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <a href="/stays">Stays</a>
+    <a href="/altura">Altura</a>
+    <a href="/corporate">Corporate</a>
+    <a href="/magazine">Magazine</a>
+    <a href="/rates">Rates</a>
+    <a href="/our-story">Our story</a>
+    <a href={BOOKING_URL} class="btn btn-navy" style="margin-top:20px;color:#fff;border:0;font-size:16px">Check dates</a>
+  </div>
+</header>
+<script>
+  const drawer = document.querySelector<HTMLElement>("[data-drawer]");
+  document.querySelector("[data-open-menu]")?.addEventListener("click", () => drawer?.classList.add("open"));
+  document.querySelector("[data-close-menu]")?.addEventListener("click", () => drawer?.classList.remove("open"));
+</script>

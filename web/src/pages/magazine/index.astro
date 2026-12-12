@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getPosts } from "../../lib/sanity";
+const posts = await getPosts();
+const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+<Base title="Magazine" description="Guides, people and places from the Oppenhaus collection in Kenya.">
+  <div class="wrap page-head">
+    <p class="eyebrow">Magazine</p>
+    <h1 style="margin-top:12px">Stories from the places we host.</h1>
+  </div>
+  <section class="section-sm" style="padding-top:0">
+    <div class="wrap grid g3">
+      {posts.map((p) => (
+        <a class="card" href={`/magazine/${p.slug}`}>
+          <div class="card-img">{p.heroImageUrl ? <img src={`${p.heroImageUrl}?w=900&auto=format`} alt="" loading="lazy" /> : <div class="ph">{p.category}</div>}</div>
+          <p style="margin-top:16px"><span class="tag">{p.category}</span> <span class="muted" style="font-size:14px;margin-left:8px">{fmt(p.publishedAt)}</span></p>
+          <h3>{p.title}</h3>
+          <p>{p.excerpt}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

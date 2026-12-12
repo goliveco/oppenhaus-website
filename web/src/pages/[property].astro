@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+import { ksh, BOOKING_URL } from "../lib/sanity";
+import { categoryBySlug } from "../data/categories";
+import type { Property } from "../lib/types";
+
+export async function getStaticPaths() {
+  const { getProperties } = await import("../lib/sanity");
+  // Top-level paths used by other pages; a property can never take one of these.
+  const reserved = ["stays", "magazine", "corporate", "rates", "our-story", "partners", "404"];
+  const all = await getProperties();
+  return all
+    .filter((p) => p.status === "published" && !reserved.includes(p.slug))
+    .map((p) => ({ params: { property: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Property };
+const book = p.bookingUrl || BOOKING_URL;
+const gallery = p.gallery.length ? p.gallery : [];
+const slots = [0, 1, 2].map((i) => (i === 0 && p.heroImageUrl ? { url: p.heroImageUrl, alt: `${p.name}` } : gallery[i - (p.heroImageUrl ? 1 : 0)]));
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Accommodation",
+  name: p.name,
+  description: p.summary,
+  url: `https://oppenhaus.com/${p.slug}`,
+  numberOfRooms: p.facts.bedrooms,
+  occupancy: { "@type": "QuantitativeValue", maxValue: p.facts.maxGuests },
+  address: { "@type": "PostalAddress", addressLocality: "Tilisi, Limuru", addressCountry: "KE" },
+  amenityFeature: [...p.amenities, ...p.estateAmenities].map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
+};
+---
+<Base title={`${p.name}, ${p.location.split(",")[1]?.trim() ?? ""}`.replace(/, $/, "")} description={p.seoDescription || p.summary} jsonLd={jsonLd} image={p.heroImageUrl || undefined}>
+  <div class="wrap" style="padding-top:28px">
+    <p class="crumbs"><a href="/stays">Stays</a> / <a href={`/stays/${p.setting}`}>{categoryBySlug(p.setting)?.label}</a> / {p.name}</p>
+    <div class="prop-hero">
+      {slots.map((img, i) => (
+        <div>{img ? <img src={`${img.url}?w=${i === 0 ? 1600 : 800}&auto=format`} alt={img.alt || p.name} loading={i === 0 ? "eager" : "lazy"} /> : <div class="ph" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--navy);font-weight:600">{["Living and dining", "Master bedroom", "Kitchen"][i]}</div>}</div>
+      ))}
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="wrap prop-body">
+      <div class="stack">
+        <p class="eyebrow">{p.collection === "residences" ? "Oppenhaus Residences" : "Oppenhaus Signature"} · {p.location}</p>
+        <h1 style="font-size:clamp(40px,5vw,60px);font-weight:500">{p.name}</h1>
+        <p class="lead" style="font-size:22px">{p.tagline}</p>
+        <p class="facts">
+          {p.facts.bedrooms && <span>{p.facts.bedrooms} bedrooms</span>}
+          {p.facts.bathrooms && <span>{p.facts.bathrooms} bathrooms</span>}
+          {p.facts.beds && <span>{p.facts.beds}</span>}
+          {p.facts.sleeps && <span>Sleeps {p.facts.sleeps}{p.facts.maxGuests ? `, up to ${p.facts.maxGuests}` : ""}</span>}
+        </p>
+        <p style="margin-top:28px">{p.summary}</p>
+
+        {p.audiences.length > 0 && (
+          <div style="margin-top:56px">
+            <h2 class="h3" style="margin-bottom:20px">Who it's for</h2>
+            <div class="grid g3">
+              {p.audiences.map((a) => <div class="step"><h3 style="font-size:18px">{a.title}</h3><p class="muted" style="margin-top:8px;font-size:15px">{a.text}</p></div>)}
+            </div>
+          </div>
+        )}
+
+        {p.rooms.length > 0 && (
+          <div style="margin-top:56px">
+            <h2 class="h3" style="margin-bottom:12px">The rooms</h2>
+            <ul class="list">{p.rooms.map((r) => <li><strong>{r.title}.</strong> <span class="muted">{r.text}</span></li>)}</ul>
+          </div>
+        )}
+
+        <div style="margin-top:56px">
+          <h2 class="h3" style="margin-bottom:16px">In the home</h2>
+          <div class="chips">{p.amenities.map((a) => <span class="chip">{a}</span>)}</div>
+          {p.estateAmenities.length > 0 && (<>
+            <h2 class="h3" style="margin:32px 0 16px">On the estate</h2>
+            <div class="chips">{p.estateAmenities.map((a) => <span class="chip">{a}</span>)}</div>
+          </>)}
+        </div>
+
+        {p.rules.length > 0 && (
+          <div style="margin-top:56px">
+            <h2 class="h3" style="margin-bottom:12px">Good to know</h2>
+            <ul class="list">{p.rules.map((r) => <li>{r}</li>)}</ul>
+          </div>
+        )}
+
+        {p.faqs.length > 0 && (
+          <div style="margin-top:56px">
+            <h2 class="h3" style="margin-bottom:4px">Questions</h2>
+            {p.faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          </div>
+        )}
+      </div>
+
+      <aside class="book-card" aria-label="Rates and booking">
+        <p class="price"><strong>{ksh(p.rates.fromNight)}</strong> a night</p>
+        <p class="muted" style="font-size:14px;margin:4px 0 18px">Whole home, up to {p.facts.sleeps ?? 4} guests</p>
+        {p.rates.fromNight && <div class="rate"><span>Sunday to Thursday</span><span>{ksh(p.rates.fromNight)}</span></div>}
+        {p.rates.weekendNight && <div class="rate"><span>Weekends and holidays</span><span>{ksh(p.rates.weekendNight)}</span></div>}
+        {p.rates.peakNight && <div class="rate"><span>Peak season</span><span>{ksh(p.rates.peakNight)}</span></div>}
+        {p.rates.cleaning && <div class="rate"><span>Cleaning, once per stay</span><span>{ksh(p.rates.cleaning)}</span></div>}
+        {p.rates.corporateFrom && <div class="rate"><span>Corporate, monthly</span><span>from {ksh(p.rates.corporateFrom)}</span></div>}
+        <a class="btn btn-navy" style="width:100%;margin-top:22px" href={book}>Check dates</a>
+        <a class="btn btn-line" style="width:100%;margin-top:10px" href="/rates">Full rates and longer-stay discounts</a>
+        <p class="muted" style="font-size:13px;margin-top:14px">Paid in full when you confirm. Invoice, receipt and lease with every stay.</p>
+      </aside>
+    </div>
+  </section>
+</Base>

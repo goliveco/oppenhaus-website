@@ -1,0 +1,31 @@
+---
+import Base from "../../layouts/Base.astro";
+import CategoryStrip from "../../components/CategoryStrip.astro";
+import PropertyCard from "../../components/PropertyCard.astro";
+import { getProperties } from "../../lib/sanity";
+const props = await getProperties();
+const live = props.filter((p) => p.status === "published");
+const soon = props.filter((p) => p.status === "comingSoon");
+---
+<Base title="Stays" description="Every Oppenhaus stay in Kenya, chosen in person: city apartments, countryside homes and, from 2027, the coast, safari country and the mountains.">
+  <CategoryStrip current="all" />
+  <div class="wrap page-head">
+    <p class="eyebrow">All stays</p>
+    <h1 style="margin-top:12px">Stays, chosen in person.</h1>
+    <p class="lead" style="margin-top:16px">Every place in the collection has been visited, stayed in and checked by us. We're opening on the coast, in safari country and in the mountains during 2027.</p>
+  </div>
+  <section class="section-sm" style="padding-top:0">
+    <div class="wrap grid g3">
+      {live.map((p) => <PropertyCard p={p} />)}
+      {soon.map((p) => <PropertyCard p={p} />)}
+    </div>
+  </section>
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="band">
+        <div class="stack"><p class="eyebrow">For owners</p><h2 class="h2">Own a place that belongs here?</h2><p>We partner with independent homes, cottages and lodges across Kenya.</p></div>
+        <div class="row" style="justify-content:flex-end"><a class="btn btn-white" href="/partners">List your property</a></div>
+      </div>
+    </div>
+  </section>
+</Base>

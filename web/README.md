@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# oppenhaus.com
 
-## Getting Started
+The Oppenhaus website. Astro (static), content in Sanity, hosted on Vercel.
 
-First, run the development server:
+## Where things live
+
+| What | Where |
+|---|---|
+| Edit spaces, Magazine stories, phone numbers, hero text | https://oppenhaus.sanity.studio (Sanity project `8qtwgpk4`, dataset `production`) |
+| Bookings and availability | https://oppenhaus-stays.vercel.app (separate app) |
+| This code | `src/` |
+
+## Addresses
+
+- Each space has its own one-word address: `oppenhaus.com/altura`. Set it in the Studio's **Web address** field.
+  These words are reserved and can't be used for a space: stays, magazine, corporate, rates, our-story, partners.
+- Categories: `/stays/<setting>` (city, lakes-countryside, beach, safari, mountain) and `/stays/<experience>`.
+- Stories: `/magazine/<slug>`.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # outputs dist/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+If Sanity can't be reached, the build uses the bundled copy in `src/data/fallback.ts`.
+Set `SANITY_OFFLINE=1` to force that.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables (Vercel)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | Value |
+|---|---|
+| `PUBLIC_SANITY_PROJECT_ID` | `8qtwgpk4` |
+| `PUBLIC_SANITY_DATASET` | `production` |
+| `PUBLIC_BOOKING_URL` | `https://oppenhaus-stays.vercel.app` |
 
-## Learn More
+The dataset is public (website content only), so no Sanity token is needed. Never commit tokens.
 
-To learn more about Next.js, take a look at the following resources:
+## Publishing changes from the Studio
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The site is static, so it rebuilds to show Studio edits. Add a Vercel Deploy Hook and point a
+Sanity webhook (on create/update/delete of `property`, `magazinePost`, `siteSettings`) at it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## To do before launch
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Replace placeholder photo blocks with Altura photos (upload in the Studio: Main photo + Gallery).
+- `public/hero.mp4` is stock footage: confirm its licence or replace with Oppenhaus footage.
+- Point oppenhaus.com DNS at Vercel.

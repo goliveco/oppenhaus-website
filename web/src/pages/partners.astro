@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import { getSettings } from "../lib/sanity";
+const s = await getSettings();
+const wa = `https://wa.me/${s.whatsapp}?text=${encodeURIComponent("Hello Oppenhaus, I own a property and would like to talk about partnering.")}`;
+---
+<Base title="List your property" description="Own an independent home, cottage or lodge in Kenya? Partner with Oppenhaus for bookings, paperwork and guests who look after your place.">
+  <div class="wrap narrow page-head">
+    <p class="eyebrow">For owners</p>
+    <h1 style="margin-top:12px">Own a place that belongs here?</h1>
+    <p class="lead" style="margin-top:16px">We're growing the collection in Nairobi, Naivasha, the coast, Laikipia and the Mara. If your place has character and you care about your guests, we'd like to visit.</p>
+  </div>
+  <div class="wrap narrow" style="padding-bottom:96px">
+    <div class="grid g3" style="margin-bottom:48px">
+      <div class="step"><b>01</b><h3 style="font-size:18px">We talk</h3><p class="muted" style="font-size:15px;margin-top:6px">A short call about your place and what you want from it.</p></div>
+      <div class="step"><b>02</b><h3 style="font-size:18px">We visit</h3><p class="muted" style="font-size:15px;margin-top:6px">We stay, check it against our standards and agree terms.</p></div>
+      <div class="step"><b>03</b><h3 style="font-size:18px">We list it</h3><p class="muted" style="font-size:15px;margin-top:6px">Photos, a page of its own on oppenhaus.com, and bookings.</p></div>
+    </div>
+    <div class="row"><a class="btn btn-navy" href={wa}>Talk to us on WhatsApp</a>{s.phones[0] && <a class="btn btn-line" href={`tel:${s.phones[0].dial}`}>Call {s.phones[0].name}</a>}</div>
+  </div>
+</Base>

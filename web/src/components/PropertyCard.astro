@@ -1,0 +1,22 @@
+---
+import type { Property } from "../lib/types";
+import { ksh } from "../lib/sanity";
+import { categoryBySlug } from "../data/categories";
+interface Props { p: Property }
+const { p } = Astro.props;
+const soon = p.status === "comingSoon";
+const href = soon ? undefined : `/${p.slug}`;
+const Tag = soon ? "div" : "a";
+---
+<Tag class:list={["card", { soon }]} href={href}>
+  <div class="card-img">
+    {p.heroImageUrl ? <img src={`${p.heroImageUrl}?w=900&auto=format`} alt={`${p.name}, ${p.location}`} loading="lazy" /> : <div class="ph">{p.name}<br />{p.location}</div>}
+  </div>
+  <div class="row" style="margin-top:14px;gap:8px">
+    <span class="tag">{categoryBySlug(p.setting)?.label ?? p.setting}</span>
+    {soon && <span class="tag">Opening soon</span>}
+  </div>
+  <h3>{p.name}</h3>
+  <p>{p.location}</p>
+  {!soon && p.rates.fromNight && <p>From <strong style="color:var(--ink)">{ksh(p.rates.fromNight)}</strong> a night</p>}
+</Tag>

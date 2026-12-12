@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import { BOOKING_URL } from "../lib/sanity";
+---
+<Base title="Rates 2027" description="Altura rates for 2027: from KSh 8,500 a night, up to 40% off longer stays, and corporate stays from KSh 120,000 a month.">
+  <div class="wrap narrow page-head">
+    <p class="eyebrow">Altura · 2027 rates</p>
+    <h1 style="margin-top:12px">Rates</h1>
+    <p class="lead" style="margin-top:16px">Prices are for the whole three-bedroom home, up to 4 guests, in Kenya shillings. Valid for stays from 1 January to 31 December 2027.</p>
+  </div>
+  <div class="wrap narrow">
+    <h2 class="h3" style="margin:8px 0 12px">Nightly stays</h2>
+    <table class="table">
+      <tbody>
+        <tr><td>Sunday to Thursday</td><td>KSh 8,500</td></tr>
+        <tr><td>Friday, Saturday, public holidays</td><td>KSh 10,000</td></tr>
+        <tr><td>Peak season</td><td>KSh 11,000</td></tr>
+        <tr><td>Cleaning fee, once per stay</td><td>KSh 3,000</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:14px;margin-top:10px">Weekend stays need 2 nights. Peak season is mid-December to early January, Easter and August.</p>
+
+    <h2 class="h3" style="margin:48px 0 12px">Longer stays</h2>
+    <table class="table">
+      <tbody>
+        <tr><td>7 to 27 nights</td><td>10% off</td></tr>
+        <tr><td>28 to 89 nights</td><td>35% off</td></tr>
+        <tr><td>90 nights or more</td><td>40% off</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:14px;margin-top:10px">The discount applies to the nightly rate for the whole stay. Example: 30 nights comes to about KSh 174,500, cleaning included.</p>
+
+    <h2 class="h3" style="margin:48px 0 12px">Corporate and relocation stays</h2>
+    <table class="table">
+      <tbody>
+        <tr><td>1 month</td><td>KSh 140,000</td></tr>
+        <tr><td>2 to 5 months</td><td>KSh 130,000 a month</td></tr>
+        <tr><td>6 to 12 months, paid quarterly in advance</td><td>KSh 120,000 a month</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:14px;margin-top:10px">Includes the arrival clean and electricity and water up to KSh 8,000 a month. If a stay is extended, the whole stay moves to the rate for its full length.</p>
+
+    <h2 class="h3" style="margin:48px 0 12px">Other charges</h2>
+    <table class="table">
+      <thead><tr><th>Charge</th><th>When it applies</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Extra guest</td><td>Each guest above 4, up to 6 in total</td><td>KSh 1,000 a night</td></tr>
+        <tr><td>Electricity and water</td><td>Stays of 28+ nights, usage above KSh 8,000 a month</td><td>At cost</td></tr>
+        <tr><td>Utilities deposit</td><td>Stays of 28+ nights, refunded at check-out</td><td>KSh 10,000</td></tr>
+        <tr><td>Pet fee</td><td>With written approval, plus KSh 5,000 refundable deposit</td><td>KSh 2,000</td></tr>
+        <tr><td>Late check-out</td><td>Staying past check-out without agreement</td><td>KSh 8,500 a day</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="h3" style="margin:48px 0 12px">Good to know</h2>
+    <ul class="list">
+      <li><strong>Payment.</strong> The full amount is paid when you confirm your booking.</li>
+      <li><strong>How to pay.</strong> M-Pesa PayBill or bank transfer to Stanbic Bank. Details are on your invoice.</li>
+      <li><strong>Times.</strong> Check-in from 2:00 pm, check-out by 12:00 noon. Late arrivals can be arranged.</li>
+      <li><strong>Housekeeping.</strong> Not included during the stay. We can connect you with trusted local housekeepers, about KSh 1,200 a visit.</li>
+      <li><strong>Beds.</strong> No extra beds are added. Guests above 4 bring their own bedding or use the corner sofa.</li>
+      <li><strong>Paperwork.</strong> Every stay comes with a booking confirmation, invoice, receipt and lease.</li>
+      <li><strong>Other platforms.</strong> Bookings through Airbnb or Booking.com follow the prices shown there.</li>
+    </ul>
+    <div class="row" style="margin:40px 0 96px"><a class="btn btn-navy" href={BOOKING_URL}>Check dates</a><a class="btn btn-line" href="/altura">See Altura</a></div>
+  </div>
+</Base>

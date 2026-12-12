@@ -1,0 +1,33 @@
+---
+import Base from "../../layouts/Base.astro";
+import { PortableText } from "astro-portabletext";
+import type { Post } from "../../lib/types";
+
+export async function getStaticPaths() {
+  const { getPosts } = await import("../../lib/sanity");
+  const posts = await getPosts();
+  return posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Post };
+const fmt = new Date(p.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: p.title, datePublished: p.publishedAt, publisher: { "@type": "Organization", name: "Oppenhaus" } };
+---
+<Base title={p.title} description={p.excerpt} jsonLd={jsonLd} image={p.heroImageUrl || undefined}>
+  <article>
+    <div class="wrap narrow page-head">
+      <p class="crumbs"><a href="/magazine">Magazine</a> / {p.category}</p>
+      <h1>{p.title}</h1>
+      <p class="lead" style="margin-top:16px">{p.excerpt}</p>
+      <p class="muted" style="margin-top:16px;font-size:14px">{fmt}</p>
+    </div>
+    {p.heroImageUrl && <div class="wrap"><img src={`${p.heroImageUrl}?w=1600&auto=format`} alt="" style="width:100%;border-radius:18px;aspect-ratio:16/8;object-fit:cover" /></div>}
+    <div class="wrap narrow article section-sm" style="padding-top:24px">
+      {Array.isArray(p.body) && p.body.length > 0 ? <PortableText value={p.body as any} /> : p.sections.map((s) => (<><h2>{s.heading}</h2><p>{s.text}</p></>))}
+      <div class="sand" style="border-radius:18px;padding:32px;margin-top:56px">
+        <h2 style="margin:0 0 8px;font-size:22px">Stay at Altura</h2>
+        <p style="font-size:16px">A three-bedroom home in Tilisi, from KSh 8,500 a night.</p>
+        <a class="btn btn-navy" style="margin-top:18px" href="/altura">See Altura</a>
+      </div>
+    </div>
+  </article>
+</Base>

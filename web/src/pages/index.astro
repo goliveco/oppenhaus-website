@@ -1,0 +1,144 @@
+---
+import Base from "../layouts/Base.astro";
+import CategoryStrip from "../components/CategoryStrip.astro";
+import { getProperties, getPosts, getSettings, ksh, BOOKING_URL } from "../lib/sanity";
+import { SETTINGS } from "../data/categories";
+
+const [props, posts, s] = await Promise.all([getProperties(), getPosts(), getSettings()]);
+const live = props.filter((p) => p.status === "published");
+const featured = live[0];
+const openSettings = new Set(live.map((p) => p.setting));
+const settingCards = SETTINGS.map((c) => ({ ...c, open: openSettings.has(c.slug) }));
+const stories = [
+  ...posts.map((p) => ({ title: p.title, href: `/magazine/${p.slug}`, tag: p.category, text: p.excerpt, img: p.heroImageUrl })),
+  { title: "Meet Lincoln and Patricia", href: "/our-story", tag: "People", text: "Why two Nairobi hosts started a collection of independent stays.", img: "" },
+  { title: "A month in Tilisi, invoiced properly", href: "/corporate", tag: "Corporate", text: "How a project team lives and works from Altura for a month.", img: "" },
+].slice(0, 3);
+---
+<Base title="Oppenhaus" overlayHeader>
+  <section class="hero" aria-label="Welcome">
+    <video data-hero-video src={s.heroVideoUrl} poster={s.heroPosterUrl} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+    <div class="wrap hero-inner">
+      <h1><strong style="font-weight:600">{s.heroHeadline}</strong> {s.heroSubline}</h1>
+      <button class="pause" type="button" data-pause aria-label="Pause background video">Pause</button>
+    </div>
+  </section>
+
+  <CategoryStrip />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="row between" style="align-items:flex-end;margin-bottom:40px">
+        <div class="stack">
+          <p class="eyebrow">The collection</p>
+          <h2 class="h2">A small collection, chosen in person.</h2>
+        </div>
+        <a class="link-arrow" href="/stays">See all stays</a>
+      </div>
+
+      {featured && (
+        <div class="feature">
+          <a class="feature-img" href={`/${featured.slug}`} aria-label={`View ${featured.name}`}>
+            {featured.heroImageUrl ? <img src={`${featured.heroImageUrl}?w=1400&auto=format`} alt={`${featured.name}, ${featured.location}`} /> : <div class="ph" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--navy);font-weight:600">{featured.name}</div>}
+          </a>
+          <div class="stack">
+            <p class="eyebrow">Oppenhaus Residences · Tilisi · oppenhaus.com/{featured.slug}</p>
+            <h3 style="font-size:40px;font-weight:500">{featured.name}</h3>
+            <p class="lead">{featured.summary}</p>
+            <p class="facts">
+              <span>{featured.facts.bedrooms} bedrooms</span><span>{featured.facts.bathrooms} bathrooms</span><span>Sleeps {featured.facts.sleeps}, up to {featured.facts.maxGuests}</span>
+            </p>
+            <p class="price"><strong>{ksh(featured.rates.fromNight)}</strong> a night · Corporate from {ksh(featured.rates.corporateFrom)} a month</p>
+            <div class="row" style="margin-top:28px">
+              <a class="btn btn-navy" href={`/${featured.slug}`}>View {featured.name}</a>
+              <a class="btn btn-line" href={featured.bookingUrl || BOOKING_URL}>Check dates</a>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section sand">
+    <div class="wrap">
+      <div class="stack" style="margin-bottom:40px">
+        <p class="eyebrow">Settings</p>
+        <h2 class="h2">Where will you wake up?</h2>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+        {settingCards.map((c) => (
+          <a class:list={["card", "setting-card", { soon: !c.open }]} href={`/stays/${c.slug}`}>
+            <div class="card-img" style="aspect-ratio:3/4"><div class="ph">{c.label}</div></div>
+            <h3>{c.label}</h3>
+            <p>{c.open ? c.blurb : "Opening in 2027"}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="row between" style="align-items:flex-end;margin-bottom:40px">
+        <div class="stack">
+          <p class="eyebrow">Magazine</p>
+          <h2 class="h2">Stories from the places we host.</h2>
+        </div>
+        <a class="link-arrow" href="/magazine">Read the Magazine</a>
+      </div>
+      <div class="grid g3">
+        {stories.map((st) => (
+          <a class="card" href={st.href}>
+            <div class="card-img">{st.img ? <img src={`${st.img}?w=900&auto=format`} alt="" loading="lazy" /> : <div class="ph">{st.tag}</div>}</div>
+            <p style="margin-top:16px"><span class="tag">{st.tag}</span></p>
+            <h3>{st.title}</h3>
+            <p>{st.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section sand">
+    <div class="wrap">
+      <div class="stack" style="margin-bottom:40px">
+        <p class="eyebrow">How booking works</p>
+        <h2 class="h2">Four steps, no surprises.</h2>
+      </div>
+      <div class="grid g4">
+        <div class="step"><b>01</b><h3 class="h3">Pick your dates</h3><p class="muted" style="margin-top:8px">See live availability and the full price, cleaning included.</p></div>
+        <div class="step"><b>02</b><h3 class="h3">Request to book</h3><p class="muted" style="margin-top:8px">Your hosts confirm within a few hours, usually sooner.</p></div>
+        <div class="step"><b>03</b><h3 class="h3">Pay in full</h3><p class="muted" style="margin-top:8px">M-Pesa PayBill or bank transfer. Invoice and receipt every time.</p></div>
+        <div class="step"><b>04</b><h3 class="h3">Arrive</h3><p class="muted" style="margin-top:8px">Check-in from 2:00 pm, with directions and contacts sent ahead.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="band">
+        <div class="stack">
+          <p class="eyebrow">Corporate stays</p>
+          <h2 class="h2">Housing for your team, invoiced to your company.</h2>
+          <p>Project teams, relocations and visiting staff. Monthly rates from {ksh(featured?.rates.corporateFrom ?? 120000)}, with a lease and receipts for every stay.</p>
+        </div>
+        <div class="row" style="justify-content:flex-end">
+          <a class="btn btn-white" href="/corporate">Corporate stays</a>
+          <a class="btn btn-line" style="border-color:#fff;color:#fff" href="/rates">See rates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const v = document.querySelector<HTMLVideoElement>("video[data-hero-video]");
+  const b = document.querySelector<HTMLButtonElement>("[data-pause]");
+  if (v && b) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.pause(); b.textContent = "Play"; }
+    b.addEventListener("click", () => {
+      if (v.paused) { v.play(); b.textContent = "Pause"; b.setAttribute("aria-label", "Pause background video"); }
+      else { v.pause(); b.textContent = "Play"; b.setAttribute("aria-label", "Play background video"); }
+    });
+  }
+</script>
